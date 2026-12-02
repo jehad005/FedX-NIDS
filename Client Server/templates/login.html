@@ -924,15 +924,19 @@
                     console.warn('OAuth status check notice:', e);
                 }
 
-                // 2. Try Firebase Auth popup (Google / GitHub)
+                // 2. Authenticate with real Firebase Auth popup (Google / GitHub)
                 if (typeof firebase !== 'undefined' && firebase.auth) {
                     try {
-                        const authProvider = provider === 'google'
-                            ? new firebase.auth.GoogleAuthProvider()
-                            : new firebase.auth.GithubAuthProvider();
+                        let authProvider;
                         if (provider === 'google') {
+                            authProvider = new firebase.auth.GoogleAuthProvider();
                             authProvider.setCustomParameters({ prompt: 'select_account' });
+                        } else {
+                            authProvider = new firebase.auth.GithubAuthProvider();
+                            authProvider.addScope('read:user');
+                            authProvider.addScope('user:email');
                         }
+
                         showAlert('info', `Opening ${label} sign-in popup...`);
                         const result = await firebase.auth().signInWithPopup(authProvider);
                         const user = result.user;
@@ -949,7 +953,7 @@
                             });
                             const syncData = await syncRes.json();
                             if (syncRes.ok && syncData.status === 'success') {
-                                showAlert('success', `Authenticated via ${label}! Redirecting...`);
+                                showAlert('success', `Authenticated as ${syncData.username} via ${label}!`);
                                 sessionStorage.setItem('securefed_admin_key', syncData.admin_key || 'securefed-admin-token-2026');
                                 sessionStorage.setItem('securefed_operator_user', syncData.username);
                                 localStorage.setItem('securefed_saved_operator', syncData.username);
@@ -957,41 +961,29 @@
                                 setTimeout(() => { window.location.href = '/'; }, 600);
                                 return;
                             }
+                            showAlert('error', syncData.detail || `${label} session sync failed.`);
+                            return;
                         }
                     } catch (fbErr) {
-                        console.warn('Firebase SSO notice:', fbErr);
+                        console.warn('Firebase SSO error:', fbErr);
                         if (fbErr.code === 'auth/popup-closed-by-user' || fbErr.code === 'auth/cancelled-popup-request') {
                             showAlert('info', `${label} sign-in popup was closed.`);
-                            return;
-                        }
-                        if (fbErr.code === 'auth/unauthorized-domain') {
+                        } else if (fbErr.code === 'auth/popup-blocked') {
+                            showAlert('error', `Browser blocked the ${label} popup. Please allow popups for this site.`);
+                        } else if (fbErr.code === 'auth/unauthorized-domain') {
                             showAlert('error', `Domain "${window.location.hostname}" is not authorized in Firebase Console.`);
-                            return;
+                        } else if (fbErr.code === 'auth/account-exists-with-different-credential') {
+                            showAlert('error', `Email already linked to another sign-in method (e.g. Google). Sign in with that method or enable multiple accounts per email in Firebase.`);
+                        } else if (fbErr.code === 'auth/operation-not-allowed' || fbErr.code === 'auth/configuration-not-found') {
+                            showAlert('error', `${label} Auth is not enabled in Firebase Console (Sign-in method) and ${provider.toUpperCase()}_CLIENT_ID is not set in .env.`);
+                        } else {
+                            showAlert('error', `${label} Auth error: ${fbErr.message}`);
                         }
+                        return;
                     }
                 }
 
-                // 3. Local Edge Demo SSO Fallback when Firebase provider isn't enabled/offline
-                const res = await fetch('/api/client/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        auth_provider: provider,
-                        username: provider === 'google' ? 'operator.google@securefed.internal' : 'github-dev@fedx-nids',
-                        remember: true
-                    })
-                });
-                const data = await res.json();
-                if (res.ok && data.status === 'success') {
-                    showAlert('success', `Authenticated via ${label} Edge SSO. Redirecting...`);
-                    sessionStorage.setItem('securefed_admin_key', data.admin_key || 'securefed-admin-token-2026');
-                    sessionStorage.setItem('securefed_operator_user', data.username);
-                    localStorage.setItem('securefed_saved_operator', data.username);
-                    localStorage.setItem('securefed_saved_admin_key', data.admin_key || 'securefed-admin-token-2026');
-                    setTimeout(() => { window.location.href = '/'; }, 600);
-                } else {
-                    showAlert('error', data.detail || `${label} SSO failed.`);
-                }
+                showAlert('error', `${label} SSO is unavailable (Firebase SDK not loaded and ${provider.toUpperCase()}_CLIENT_ID is not set in .env).`);
             } catch (err) {
                 showAlert('error', `SSO error: ${err.message}`);
             } finally {

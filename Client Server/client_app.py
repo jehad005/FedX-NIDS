@@ -576,19 +576,19 @@ def client_login(payload: LoginRequest):
     provider = (payload.auth_provider or "credentials").lower()
 
     if provider in ("google", "github"):
-        # Social SSO login: validated via simulated OAuth token exchange
-        default_user = "operator.google@securefed.internal" if provider == "google" else "github-operator@fedx-nids"
-        username = (payload.username or payload.email or default_user).strip()
-        auth_key = expected
-    else:
-        key = (payload.admin_key or "").strip()
-        if not key or key != expected:
-            raise HTTPException(
-                status_code=401,
-                detail="Access Denied: Invalid Admin Secret Key or Password. (Default token: securefed-admin-token-2026)"
-            )
-        username = (payload.username or payload.email or CLIENT_STATE.get("client_id", "client_node_01")).strip()
-        auth_key = key
+        raise HTTPException(
+            status_code=400,
+            detail=f"{provider.title()} SSO must be completed through Firebase Auth or OAuth2 (/api/client/auth/oauth-login/{provider})."
+        )
+
+    key = (payload.admin_key or "").strip()
+    if not key or key != expected:
+        raise HTTPException(
+            status_code=401,
+            detail="Access Denied: Invalid Admin Secret Key or Password. (Default token: securefed-admin-token-2026)"
+        )
+    username = (payload.username or payload.email or CLIENT_STATE.get("client_id", "client_node_01")).strip()
+    auth_key = key
 
     CLIENT_STATE["operator_user"] = username
     CLIENT_STATE["operator_authenticated"] = True
@@ -703,7 +703,7 @@ def oauth_login_redirect(provider: str, request: Request):
     if provider == "google":
         client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
         if not client_id:
-            return RedirectResponse(url="/login?simulated=google")
+            return RedirectResponse(url="/login?error=google_oauth_not_configured")
         redirect_uri = f"{callback_base}/api/client/auth/callback/google"
         scope = "openid email profile"
         url = (
@@ -719,7 +719,7 @@ def oauth_login_redirect(provider: str, request: Request):
     elif provider == "github":
         client_id = os.getenv("GITHUB_CLIENT_ID", "").strip()
         if not client_id:
-            return RedirectResponse(url="/login?simulated=github")
+            return RedirectResponse(url="/login?error=github_oauth_not_configured")
         redirect_uri = f"{callback_base}/api/client/auth/callback/github"
         scope = "read:user user:email"
         url = (
