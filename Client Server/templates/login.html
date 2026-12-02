@@ -841,10 +841,9 @@
         }
 
         function fillDemoEdgeCredentials() {
-            const userEl = document.getElementById('login-username');
-            if (!userEl.value.trim()) userEl.value = 'client_node_01';
+            document.getElementById('login-username').value = "{{ state.client_id or 'client_node_01' }}";
             document.getElementById('login-admin-key').value = 'securefed-admin-token-2026';
-            showAlert('info', 'Edge admin token decrypted & loaded.');
+            showAlert('info', 'Demo username & Edge admin token loaded.');
         }
 
         async function handleOperatorLogin(event) {
