@@ -559,86 +559,136 @@
                 </button>
             </div>
 
-            <div>
-                <h2 class="form-heading enc-text" data-enc-text="Edge Operator Sign In" data-enc-delay="120" data-enc-speed="24">Edge Operator Sign In</h2>
-                <p class="form-subheading enc-text" data-enc-text="Authenticate to access local inference, DP training, and HQ sync." data-enc-delay="260" data-enc-speed="16">
-                    Authenticate to access local inference, DP training, and HQ sync.
-                </p>
+            <div id="signin-panel">
+                <div>
+                    <h2 class="form-heading enc-text" data-enc-text="Edge Operator Sign In" data-enc-delay="120" data-enc-speed="24">Edge Operator Sign In</h2>
+                    <p class="form-subheading enc-text" data-enc-text="Authenticate to access local inference, DP training, and HQ sync." data-enc-delay="260" data-enc-speed="16">
+                        Authenticate to access local inference, DP training, and HQ sync.
+                    </p>
+                </div>
+
+                <div id="login-alert" class="alert d-none py-2 px-3 small rounded-3 mb-3 font-mono" role="alert"></div>
+
+                <form id="login-form" onsubmit="handleOperatorLogin(event)" autocomplete="off">
+                    <div>
+                        <label for="login-username" class="field-label font-mono">Operator ID / Email</label>
+                        <div class="input-wrap">
+                            <input
+                                type="text"
+                                id="login-username"
+                                class="clean-input font-mono"
+                                placeholder="client_node_01"
+                                required
+                                autofocus
+                                value="{{ state.client_id or 'client_node_01' }}"
+                            >
+                            <i class="iconsax field-icon" icon-name="security-user"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="login-admin-key" class="field-label font-mono mb-0">Admin Secret Token</label>
+                            <button type="button" class="helper-link font-mono" onclick="fillDemoEdgeCredentials()">
+                                Auto-fill token
+                            </button>
+                        </div>
+                        <div class="input-wrap">
+                            <input
+                                type="password"
+                                id="login-admin-key"
+                                class="clean-input font-mono"
+                                placeholder="Enter Edge admin token"
+                                required
+                            >
+                            <i class="iconsax field-icon" icon-name="key-square"></i>
+                            <button type="button" class="pw-toggle" onclick="togglePasswordVisibility()" title="Show/Hide Token" aria-label="Toggle token visibility">
+                                <i id="password-toggle-icon" class="iconsax" icon-name="eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4 small">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" id="login-remember" checked>
+                            <label class="form-check-label text-muted" for="login-remember" style="font-size: 0.8rem;">
+                                Keep Edge session active
+                            </label>
+                        </div>
+                        <button type="button" class="helper-link font-mono" onclick="toggleForgotPanel(true)">
+                            Forgot password?
+                        </button>
+                    </div>
+
+                    <button type="submit" id="login-submit-btn" class="btn-auth">
+                        <i class="iconsax" icon-name="unlock" id="btn-icon"></i>
+                        <span id="login-btn-text" class="enc-text" data-enc-text="Unlock Edge Dashboard" data-enc-delay="380" data-enc-speed="22">Unlock Edge Dashboard</span>
+                    </button>
+                </form>
+
+                <div class="sso-row font-mono">
+                    <button type="button" class="btn-sso" id="btn-sso-google" onclick="loginWithSSO('google')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97Z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                        </svg>
+                        Google SSO
+                    </button>
+                    <button type="button" class="btn-sso" id="btn-sso-github" onclick="loginWithSSO('github')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2Z"/>
+                        </svg>
+                        GitHub SSO
+                    </button>
+                </div>
             </div>
 
-            <div id="login-alert" class="alert d-none py-2 px-3 small rounded-3 mb-3 font-mono" role="alert"></div>
-
-            <form id="login-form" onsubmit="handleOperatorLogin(event)" autocomplete="off">
+            <!-- Forgot Password Recovery Panel -->
+            <div id="forgot-panel" class="d-none">
                 <div>
-                    <label for="login-username" class="field-label font-mono">Operator ID / Email</label>
-                    <div class="input-wrap">
-                        <input
-                            type="text"
-                            id="login-username"
-                            class="clean-input font-mono"
-                            placeholder="client_node_01"
-                            required
-                            autofocus
-                            value="{{ state.client_id or 'client_node_01' }}"
-                        >
-                        <i class="iconsax field-icon" icon-name="security-user"></i>
-                    </div>
+                    <h2 id="forgot-heading" class="form-heading">Recover Edge Access</h2>
+                    <p class="form-subheading">
+                        Enter your registered operator email to send a Firebase reset link or retrieve your Edge node recovery hint.
+                    </p>
                 </div>
 
-                <div>
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <label for="login-admin-key" class="field-label font-mono mb-0">Admin Secret Token</label>
-                        <button type="button" class="helper-link font-mono" onclick="fillDemoEdgeCredentials()">
-                            Auto-fill token
-                        </button>
+                <div id="forgot-alert" class="alert d-none py-2 px-3 small rounded-3 mb-3 font-mono" role="alert"></div>
+
+                <form id="forgot-form" onsubmit="handleForgotPassword(event)" autocomplete="off">
+                    <div>
+                        <label for="forgot-email" class="field-label font-mono">Operator Email</label>
+                        <div class="input-wrap">
+                            <input
+                                type="email"
+                                id="forgot-email"
+                                class="clean-input font-mono"
+                                placeholder="operator@securefed.internal"
+                                required
+                            >
+                            <i class="iconsax field-icon" icon-name="sms"></i>
+                        </div>
                     </div>
-                    <div class="input-wrap">
-                        <input
-                            type="password"
-                            id="login-admin-key"
-                            class="clean-input font-mono"
-                            placeholder="Enter Edge admin token"
-                            required
-                        >
-                        <i class="iconsax field-icon" icon-name="key-square"></i>
-                        <button type="button" class="pw-toggle" onclick="togglePasswordVisibility()" title="Show/Hide Token" aria-label="Toggle token visibility">
-                            <i id="password-toggle-icon" class="iconsax" icon-name="eye"></i>
-                        </button>
-                    </div>
+
+                    <button type="submit" id="forgot-submit-btn" class="btn-auth mb-3">
+                        <span id="forgot-btn-text">Send Recovery Instructions</span>
+                    </button>
+                </form>
+
+                <div id="forgot-recovery-box" class="d-none p-3 rounded-3 mb-3 font-mono small" style="background: var(--input-surface); border: 1px solid var(--input-stroke);">
+                    <div class="fw-bold mb-1" style="color: var(--enc-cipher);">Node Recovery Hint: <span id="recovery-hint-val"></span></div>
+                    <div id="recovery-detail-val" class="text-muted mb-2" style="font-size: 0.76rem; line-height: 1.45;"></div>
+                    <button type="button" class="helper-link font-mono" onclick="applyRecoveredToken()">
+                        Apply recovered token &amp; return to Sign In &rarr;
+                    </button>
                 </div>
 
-                <div class="d-flex justify-content-between align-items-center mb-4 small">
-                    <div class="form-check mb-0">
-                        <input class="form-check-input" type="checkbox" id="login-remember" checked>
-                        <label class="form-check-label text-muted" for="login-remember" style="font-size: 0.8rem;">
-                            Keep Edge session active
-                        </label>
-                    </div>
-                    <span class="text-muted font-mono" style="font-size: 0.72rem;">DP-SGD Ready</span>
+                <div class="text-center mt-2">
+                    <button type="button" class="helper-link font-mono" onclick="toggleForgotPanel(false)">
+                        &larr; Back to Operator Sign In
+                    </button>
                 </div>
-
-                <button type="submit" id="login-submit-btn" class="btn-auth">
-                    <i class="iconsax" icon-name="unlock" id="btn-icon"></i>
-                    <span id="login-btn-text" class="enc-text" data-enc-text="Unlock Edge Dashboard" data-enc-delay="380" data-enc-speed="22">Unlock Edge Dashboard</span>
-                </button>
-            </form>
-
-            <div class="sso-row font-mono">
-                <button type="button" class="btn-sso" id="btn-sso-google" onclick="loginWithSSO('google')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                        <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97Z"/>
-                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-                    </svg>
-                    Google SSO
-                </button>
-                <button type="button" class="btn-sso" id="btn-sso-github" onclick="loginWithSSO('github')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2Z"/>
-                    </svg>
-                    GitHub SSO
-                </button>
             </div>
         </main>
     </div>
@@ -931,6 +981,97 @@
             } finally {
                 if (ssoBtn) ssoBtn.disabled = false;
             }
+        }
+
+        let _recoveredToken = '';
+
+        function toggleForgotPanel(show) {
+            const signinPanel = document.getElementById('signin-panel');
+            const forgotPanel = document.getElementById('forgot-panel');
+            if (show) {
+                signinPanel.classList.add('d-none');
+                forgotPanel.classList.remove('d-none');
+                const heading = document.getElementById('forgot-heading');
+                animateEncryptedText(heading, 'Recover Edge Access', 520);
+                const userVal = document.getElementById('login-username').value.trim();
+                if (userVal.includes('@')) {
+                    document.getElementById('forgot-email').value = userVal;
+                }
+                document.getElementById('forgot-email').focus();
+            } else {
+                forgotPanel.classList.add('d-none');
+                signinPanel.classList.remove('d-none');
+            }
+        }
+
+        function showForgotAlert(type, message) {
+            const box = document.getElementById('forgot-alert');
+            const cls = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-danger' : 'alert-info';
+            box.className = `alert ${cls} py-2 px-3 small rounded-3 mb-3 font-mono`;
+            box.classList.remove('d-none');
+            animateEncryptedText(box, message, 420);
+        }
+
+        async function handleForgotPassword(event) {
+            event.preventDefault();
+            const email = document.getElementById('forgot-email').value.trim();
+            const btn = document.getElementById('forgot-submit-btn');
+            const btnText = document.getElementById('forgot-btn-text');
+            const recoveryBox = document.getElementById('forgot-recovery-box');
+
+            if (!email || !email.includes('@')) {
+                showForgotAlert('error', 'Please enter a valid email address.');
+                return;
+            }
+
+            btn.disabled = true;
+            animateEncryptedText(btnText, 'Processing Recovery...', 420);
+            recoveryBox.classList.add('d-none');
+
+            let firebaseSent = false;
+            if (typeof firebase !== 'undefined' && firebase.auth) {
+                try {
+                    await firebase.auth().sendPasswordResetEmail(email);
+                    firebaseSent = true;
+                } catch (fbErr) {
+                    console.warn('Firebase password reset notice:', fbErr);
+                }
+            }
+
+            try {
+                const res = await fetch('/api/client/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.status === 'success') {
+                    const msg = firebaseSent
+                        ? `Password reset email sent to ${email} + Edge recovery ready.`
+                        : (data.message || `Recovery instructions prepared for ${email}.`);
+                    showForgotAlert('success', msg);
+                    document.getElementById('recovery-hint-val').textContent = data.recovery_key_hint || '****';
+                    document.getElementById('recovery-detail-val').textContent = data.detail || '';
+                    _recoveredToken = data.default_token || '';
+                    recoveryBox.classList.remove('d-none');
+                } else {
+                    showForgotAlert('error', data.detail || 'Could not prepare recovery instructions.');
+                }
+            } catch (err) {
+                showForgotAlert('error', 'Connection error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                animateEncryptedText(btnText, 'Send Recovery Instructions', 420);
+            }
+        }
+
+        function applyRecoveredToken() {
+            if (_recoveredToken) {
+                document.getElementById('login-admin-key').value = _recoveredToken;
+            }
+            toggleForgotPanel(false);
+            showAlert('info', 'Recovered Edge token applied. Click "Unlock Edge Dashboard" to sign in.');
         }
 
         document.addEventListener('DOMContentLoaded', () => {
