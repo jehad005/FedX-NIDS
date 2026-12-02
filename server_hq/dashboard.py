@@ -312,11 +312,14 @@ class Dashboard:
             if cookie_token and verify_session_token(cookie_token):
                 dest = next if (next and next.startswith("/") and next != "/login") else "/"
                 return RedirectResponse(url=dest, status_code=303)
-            return self.templates.TemplateResponse(
+            resp = self.templates.TemplateResponse(
                 request=request,
                 name="login.html",
                 context={"request": request, "next": next}
             )
+            resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            resp.headers["Pragma"] = "no-cache"
+            return resp
 
         @self.app.get("/logout")
         @self.app.post("/logout")
