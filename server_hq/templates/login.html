@@ -42,7 +42,53 @@
             padding: 1.25rem;
         }
 
-        /* Split-Screen Shell */
+        /* Split-Screen Shell with Silky Entrance */
+        @keyframes shellEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.985);
+                filter: blur(6px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes orbFloat {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.75;
+            }
+            50% {
+                transform: translate(-18px, -16px) scale(1.12);
+                opacity: 1;
+            }
+        }
+
+        @keyframes specSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateX(-14px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes alertSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         .auth-shell {
             width: 100%;
             max-width: 940px;
@@ -54,6 +100,8 @@
             background: var(--form-bg);
             border: 1px solid var(--form-border);
             box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.22);
+            animation: shellEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity;
         }
 
         /* Left Brand & Security Showcase Panel */
@@ -80,17 +128,19 @@
             pointer-events: none;
         }
 
-        /* Soft Ambient Glow */
+        /* Soft Floating Ambient Glow */
         .auth-brand-panel::after {
             content: '';
             position: absolute;
-            width: 280px;
-            height: 280px;
+            width: 300px;
+            height: 300px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(14, 165, 233, 0.22) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.26) 0%, transparent 70%);
             bottom: -70px;
             right: -60px;
             pointer-events: none;
+            animation: orbFloat 9s ease-in-out infinite;
+            will-change: transform, opacity;
         }
 
         .brand-top, .brand-middle, .brand-bottom {
@@ -156,6 +206,18 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
             font-size: 0.8rem;
             color: #e2e8f0;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, border-color 0.28s ease;
+            animation: specSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .spec-item:nth-child(1) { animation-delay: 0.16s; }
+        .spec-item:nth-child(2) { animation-delay: 0.26s; }
+        .spec-item:nth-child(3) { animation-delay: 0.36s; }
+
+        .spec-item:hover {
+            transform: translateX(4px);
+            background: rgba(56, 189, 248, 0.08);
+            border-color: rgba(56, 189, 248, 0.28);
         }
 
         .spec-item i {
@@ -288,10 +350,12 @@
         }
 
         .btn-auth {
+            position: relative;
+            overflow: hidden;
             height: 46px;
             width: 100%;
             border-radius: 0.65rem;
-            background: #2563eb;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
             border: none;
             color: #ffffff;
             font-weight: 600;
@@ -301,14 +365,39 @@
             justify-content: center;
             gap: 0.5rem;
             cursor: pointer;
-            transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.2s ease;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+        }
+
+        .btn-auth::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .btn-auth:hover:not(:disabled)::after {
+            left: 140%;
         }
 
         .btn-auth:hover:not(:disabled) {
-            background: #1d4ed8;
-            transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+            filter: brightness(1.06);
+            transform: translateY(-1.5px);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.42);
+        }
+
+        .btn-auth:active:not(:disabled) {
+            transform: translateY(0) scale(0.99);
+        }
+
+        #login-alert:not(.d-none) {
+            animation: alertSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .btn-auth:disabled {
@@ -484,9 +573,9 @@
 
     <script>
         /* ==============================================================
-           Encrypted / Decrypted Text Scramble Animation (Login Only)
+           60fps requestAnimationFrame Encrypted Text Reveal (Login Only)
            ============================================================== */
-        const CIPHER_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*_+-=<>?/|';
+        const CIPHER_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#$%&*+-=?';
 
         function escapeHtml(ch) {
             if (ch === '&') return '&amp;';
@@ -495,43 +584,65 @@
             return ch;
         }
 
-        function animateEncryptedText(el, targetText, stepMs = 24) {
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        function animateEncryptedText(el, targetText, durationMs = 750) {
             if (!el) return;
-            if (el._encTimer) {
-                clearInterval(el._encTimer);
-                el._encTimer = null;
+            if (el._encRaf) {
+                cancelAnimationFrame(el._encRaf);
+                el._encRaf = null;
             }
             const text = targetText ?? el.dataset.encText ?? el.textContent;
-            let revealCount = 0;
-            let tick = 0;
+            const len = text.length;
+            const totalDuration = Math.max(380, Math.min(1150, len * (durationMs / 25)));
+            const start = performance.now();
+            let lastScrambleAt = 0;
+            let cachedCipher = text.split('').map((ch) =>
+                (ch === ' ' || ch === '·') ? ch : CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)]
+            );
 
-            el._encTimer = setInterval(() => {
+            function frame(now) {
+                const elapsed = now - start;
+                const progress = Math.min(1, elapsed / totalDuration);
+                const eased = easeOutCubic(progress);
+                const revealCount = Math.floor(eased * len);
+
+                // Refresh cipher glyphs smoothly at ~30fps while cursor moves at 60/120fps
+                if (now - lastScrambleAt > 34) {
+                    lastScrambleAt = now;
+                    for (let i = revealCount; i < len; i++) {
+                        if (text[i] !== ' ' && text[i] !== '·') {
+                            cachedCipher[i] = CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
+                        }
+                    }
+                }
+
                 let html = '';
-                for (let i = 0; i < text.length; i++) {
+                for (let i = 0; i < len; i++) {
                     const ch = text[i];
                     if (ch === ' ' || ch === '·') {
                         html += ch;
                     } else if (i < revealCount) {
                         html += escapeHtml(ch);
+                    } else if (i < revealCount + 4) {
+                        html += `<span class="enc-char">${escapeHtml(cachedCipher[i])}</span>`;
                     } else {
-                        const rand = CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
-                        html += `<span class="enc-char">${escapeHtml(rand)}</span>`;
+                        html += `<span class="enc-char" style="opacity:0.35">${escapeHtml(cachedCipher[i])}</span>`;
                     }
                 }
                 el.innerHTML = html;
 
-                tick++;
-                if (tick >= 2) {
-                    tick = 0;
-                    revealCount++;
-                }
-
-                if (revealCount > text.length) {
-                    clearInterval(el._encTimer);
-                    el._encTimer = null;
+                if (progress < 1) {
+                    el._encRaf = requestAnimationFrame(frame);
+                } else {
+                    el._encRaf = null;
                     el.textContent = text;
                 }
-            }, stepMs);
+            }
+
+            el._encRaf = requestAnimationFrame(frame);
         }
 
         function initEncryptedTexts() {
@@ -543,14 +654,14 @@
                 el.innerHTML = text.split('').map((ch) => {
                     if (ch === ' ' || ch === '·') return ch;
                     const rand = CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
-                    return `<span class="enc-char">${escapeHtml(rand)}</span>`;
+                    return `<span class="enc-char" style="opacity:0.35">${escapeHtml(rand)}</span>`;
                 }).join('');
 
-                setTimeout(() => animateEncryptedText(el, text, speed), delay);
+                setTimeout(() => animateEncryptedText(el, text, speed * 26), delay);
 
                 if (el.dataset.encHover === 'true') {
                     el.addEventListener('mouseenter', () => {
-                        if (!el._encTimer) animateEncryptedText(el, text, 24);
+                        if (!el._encRaf) animateEncryptedText(el, text, 550);
                     });
                 }
             });
