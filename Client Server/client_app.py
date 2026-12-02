@@ -1111,6 +1111,8 @@ async def upload_model_file(payload: UploadModelFileRequest):
 @app.post("/api/client/train-local")
 async def train_local_model(payload: TrainLocalRequest):
     """Perform local training with Differential Privacy (DP-SGD) on user-uploaded CSV."""
+    if not CLIENT_STATE.get("operator_authenticated"):
+        raise HTTPException(status_code=401, detail="Operator authentication required. Please sign in first.")
     model = get_active_model()
     if model is None:
         raise HTTPException(status_code=400, detail="No model loaded on client. Pull model from HQ first.")
@@ -1368,6 +1370,8 @@ def push_update_to_hq(payload: AdminActionRequest):
 @app.post("/api/client/inference")
 async def run_client_inference(payload: InferenceRequest):
     """Run inference on uploaded CSV logs and explain which flows are attacks vs normal."""
+    if not CLIENT_STATE.get("operator_authenticated"):
+        raise HTTPException(status_code=401, detail="Operator authentication required. Please sign in first.")
     model = get_active_model()
     if model is None:
         raise HTTPException(status_code=400, detail="No model loaded for inference.")
