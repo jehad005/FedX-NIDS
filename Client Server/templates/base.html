@@ -974,10 +974,7 @@ async function globalLogout() {
     localStorage.removeItem('securefed_saved_operator');
     localStorage.removeItem('securefed_saved_admin_key');
     
-    await refreshHeader();
-    if (window.location.pathname === '/login') {
-        window.location.reload();
-    }
+    window.location.href = '/login?logged_out=1';
 }
 
 function getAdminKey() {

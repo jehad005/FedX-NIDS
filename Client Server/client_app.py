@@ -531,26 +531,36 @@ class FirebaseLoginRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 def client_dashboard(request: Request):
+    if not CLIENT_STATE.get("operator_authenticated"):
+        return RedirectResponse(url="/login", status_code=302)
     return render_page(request, "client_index.html", "overview")
 
 
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):
+    if CLIENT_STATE.get("operator_authenticated") and request.query_params.get("logged_out") != "1":
+        return RedirectResponse(url="/", status_code=302)
     return render_page(request, "login.html", "login")
 
 
 @app.get("/sync", response_class=HTMLResponse)
 def sync_page(request: Request):
+    if not CLIENT_STATE.get("operator_authenticated"):
+        return RedirectResponse(url="/login", status_code=302)
     return render_page(request, "sync.html", "sync")
 
 
 @app.get("/training", response_class=HTMLResponse)
 def training_page(request: Request):
+    if not CLIENT_STATE.get("operator_authenticated"):
+        return RedirectResponse(url="/login", status_code=302)
     return render_page(request, "training.html", "training")
 
 
 @app.get("/inference", response_class=HTMLResponse)
 def inference_page(request: Request):
+    if not CLIENT_STATE.get("operator_authenticated"):
+        return RedirectResponse(url="/login", status_code=302)
     return render_page(request, "inference.html", "inference")
 
 
