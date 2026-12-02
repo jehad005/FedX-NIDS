@@ -13,6 +13,27 @@
     </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://iconsax.gitlab.io/i/icons.css" rel="stylesheet">
+    <!-- Firebase Compat SDK for Google & GitHub SSO -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script>
+        window.FIREBASE_CONFIG = {
+            apiKey: "{{ state.firebase_api_key or 'AIzaSyCs0QTYOeFSlDEL_W_W9rv54sME9_cVcP8' }}",
+            authDomain: "{{ state.firebase_auth_domain or 'fedx-nids.firebaseapp.com' }}",
+            projectId: "{{ state.firebase_project_id or 'fedx-nids' }}",
+            storageBucket: "{{ state.firebase_storage_bucket or 'fedx-nids.firebasestorage.app' }}",
+            messagingSenderId: "{{ state.firebase_messaging_sender_id or '994481708235' }}",
+            appId: "{{ state.firebase_app_id or '1:994481708235:web:cb7ceb65258a05030e4f4e' }}",
+            measurementId: "{{ state.firebase_measurement_id or 'G-1GMY0GZ850' }}"
+        };
+        try {
+            if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+                firebase.initializeApp(window.FIREBASE_CONFIG);
+            }
+        } catch (e) {
+            console.warn('Firebase init notice:', e);
+        }
+    </script>
     <style>
         :root {
             --split-bg: #f8fafc;
@@ -603,11 +624,20 @@
             </form>
 
             <div class="sso-row font-mono">
-                <button type="button" class="btn-sso" onclick="loginWithSSO('google')">
-                    <i class="iconsax" icon-name="google"></i> Google SSO
+                <button type="button" class="btn-sso" id="btn-sso-google" onclick="loginWithSSO('google')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97Z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                    </svg>
+                    Google SSO
                 </button>
-                <button type="button" class="btn-sso" onclick="loginWithSSO('github')">
-                    <i class="iconsax" icon-name="code-1"></i> GitHub SSO
+                <button type="button" class="btn-sso" id="btn-sso-github" onclick="loginWithSSO('github')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2Z"/>
+                    </svg>
+                    GitHub SSO
                 </button>
             </div>
         </main>
@@ -809,7 +839,73 @@
 
         async function loginWithSSO(provider) {
             const label = provider === 'google' ? 'Google' : 'GitHub';
+            const ssoBtn = document.getElementById(`btn-sso-${provider}`);
+            if (ssoBtn) ssoBtn.disabled = true;
+
             try {
+                // 1. Check if official OAuth2 credentials are configured in .env
+                try {
+                    const oauthRes = await fetch('/api/client/auth/oauth-status');
+                    if (oauthRes.ok) {
+                        const oauthData = await oauthRes.json();
+                        if (oauthData[provider]) {
+                            showAlert('info', `Redirecting to ${label} OAuth2...`);
+                            window.location.href = `/api/client/auth/oauth-login/${provider}`;
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('OAuth status check notice:', e);
+                }
+
+                // 2. Try Firebase Auth popup (Google / GitHub)
+                if (typeof firebase !== 'undefined' && firebase.auth) {
+                    try {
+                        const authProvider = provider === 'google'
+                            ? new firebase.auth.GoogleAuthProvider()
+                            : new firebase.auth.GithubAuthProvider();
+                        if (provider === 'google') {
+                            authProvider.setCustomParameters({ prompt: 'select_account' });
+                        }
+                        showAlert('info', `Opening ${label} sign-in popup...`);
+                        const result = await firebase.auth().signInWithPopup(authProvider);
+                        const user = result.user;
+                        if (user) {
+                            const syncRes = await fetch('/api/client/firebase-login', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    uid: user.uid,
+                                    email: user.email || '',
+                                    display_name: user.displayName || '',
+                                    auth_provider: `firebase_${provider}`
+                                })
+                            });
+                            const syncData = await syncRes.json();
+                            if (syncRes.ok && syncData.status === 'success') {
+                                showAlert('success', `Authenticated via ${label}! Redirecting...`);
+                                sessionStorage.setItem('securefed_admin_key', syncData.admin_key || 'securefed-admin-token-2026');
+                                sessionStorage.setItem('securefed_operator_user', syncData.username);
+                                localStorage.setItem('securefed_saved_operator', syncData.username);
+                                localStorage.setItem('securefed_saved_admin_key', syncData.admin_key || 'securefed-admin-token-2026');
+                                setTimeout(() => { window.location.href = '/'; }, 600);
+                                return;
+                            }
+                        }
+                    } catch (fbErr) {
+                        console.warn('Firebase SSO notice:', fbErr);
+                        if (fbErr.code === 'auth/popup-closed-by-user' || fbErr.code === 'auth/cancelled-popup-request') {
+                            showAlert('info', `${label} sign-in popup was closed.`);
+                            return;
+                        }
+                        if (fbErr.code === 'auth/unauthorized-domain') {
+                            showAlert('error', `Domain "${window.location.hostname}" is not authorized in Firebase Console.`);
+                            return;
+                        }
+                    }
+                }
+
+                // 3. Local Edge Demo SSO Fallback when Firebase provider isn't enabled/offline
                 const res = await fetch('/api/client/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -821,15 +917,19 @@
                 });
                 const data = await res.json();
                 if (res.ok && data.status === 'success') {
-                    showAlert('success', `Authenticated via ${label} SSO. Redirecting...`);
+                    showAlert('success', `Authenticated via ${label} Edge SSO. Redirecting...`);
                     sessionStorage.setItem('securefed_admin_key', data.admin_key || 'securefed-admin-token-2026');
                     sessionStorage.setItem('securefed_operator_user', data.username);
+                    localStorage.setItem('securefed_saved_operator', data.username);
+                    localStorage.setItem('securefed_saved_admin_key', data.admin_key || 'securefed-admin-token-2026');
                     setTimeout(() => { window.location.href = '/'; }, 600);
                 } else {
                     showAlert('error', data.detail || `${label} SSO failed.`);
                 }
             } catch (err) {
                 showAlert('error', `SSO error: ${err.message}`);
+            } finally {
+                if (ssoBtn) ssoBtn.disabled = false;
             }
         }
 
@@ -840,6 +940,11 @@
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('logged_out') === '1') {
                 showAlert('info', 'Edge operator session terminated. Safely logged out.');
+            } else if (urlParams.get('oauth_success') === '1') {
+                showAlert('success', 'OAuth2 authentication verified! Redirecting...');
+                setTimeout(() => { window.location.href = '/'; }, 500);
+            } else if (urlParams.get('error')) {
+                showAlert('error', 'SSO error: ' + urlParams.get('error'));
             }
         });
     </script>

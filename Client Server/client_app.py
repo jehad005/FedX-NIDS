@@ -622,6 +622,7 @@ def client_firebase_login(payload: FirebaseLoginRequest):
         "message": f"Welcome back, {username}! Firebase authentication verified.",
         "username": username,
         "auth_provider": provider,
+        "admin_key": os.getenv("ADMIN_KEY", DEFAULT_ADMIN_KEY).strip(),
         "client_id": CLIENT_STATE.get("client_id"),
         "authenticated_at": CLIENT_STATE["operator_authenticated_at"],
     }
