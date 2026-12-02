@@ -572,7 +572,11 @@
                 <span>Threat Detection &amp; XAI</span>
             </a>
 
-            <div class="pt-2">
+            <div class="pt-2 space-y-1">
+                <a href="/profile" onclick="if (window.innerWidth < 768) closeMobileSidebar()" class="edge-nav-link flex items-center gap-3 py-2.5 px-3 rounded-xl border-l-[3px] {% if active_page == 'profile' %}bg-gradient-to-r from-blue-600/12 to-sky-500/8 text-blue-700 border-blue-600 dark:from-blue-500/15 dark:to-sky-500/5 dark:text-blue-400 dark:border-blue-500 font-semibold shadow-[inset_0_0_0_1px_rgba(37,99,235,0.12)] translate-x-0.5{% else %}border-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-slate-100{% endif %}">
+                    <i class="iconsax text-lg" icon-name="security-user"></i>
+                    <span>Operator Profile</span>
+                </a>
                 <a href="/login" onclick="if (window.innerWidth < 768) closeMobileSidebar()" class="edge-nav-link flex items-center gap-3 py-2.5 px-3 rounded-xl border-l-[3px] {% if active_page == 'login' %}bg-gradient-to-r from-blue-600/12 to-sky-500/8 text-blue-700 border-blue-600 dark:from-blue-500/15 dark:to-sky-500/5 dark:text-blue-400 dark:border-blue-500 font-semibold shadow-[inset_0_0_0_1px_rgba(37,99,235,0.12)] translate-x-0.5{% else %}border-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-slate-100{% endif %}">
                     <i class="iconsax text-lg" icon-name="key"></i>
                     <span id="nav-login-label">Operator Access</span>
@@ -584,7 +588,7 @@
         <div id="sidebar-auth-card" class="px-3.5 py-3 border-t border-slate-200/80 dark:border-white/10 bg-slate-50/60 dark:bg-black/25">
             <!-- When Logged In -->
             <div id="sidebar-logged-in" class="hidden flex items-center justify-between gap-2.5">
-                <a href="/login" class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-85 transition-opacity no-underline cursor-pointer" title="View Operator Profile">
+                <a href="/profile" class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-85 transition-opacity no-underline cursor-pointer" title="View Operator Profile">
                     <div id="sidebar-avatar" class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 via-sky-600 to-indigo-600 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
                         OP
                     </div>

@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Operator Profile · FedX Edge Client{% endblock %}
+{% block page_heading %}Operator Profile &amp; Account Settings{% endblock %}
+{% block content %}
+<div class="edge-stagger-stack w-full space-y-6">
+
+    <!-- Profile Identity Header Card -->
+    <div class="edge-card p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-blue-600">
+        <div class="flex items-center gap-4">
+            <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-600 to-teal-500 text-white font-mono font-bold text-lg flex items-center justify-center shrink-0 shadow-sm">
+                {{ ((state.operator_name or state.operator_user or state.client_id or 'OP')[:2])|upper }}
+            </div>
+            <div>
+                <h2 id="profile-header-name" class="font-heading text-lg font-bold text-slate-900 dark:text-slate-100">
+                    {{ state.operator_name or state.operator_user or 'Edge Operator' }}
+                </h2>
+                <div class="flex flex-wrap items-center gap-2 mt-1 font-mono text-xs text-slate-500 dark:text-slate-400">
+                    <span id="profile-header-user">{{ state.operator_user or state.client_id or 'client_node_01' }}</span>
+                    <span>&bull;</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                        Provider: {{ (state.auth_provider or 'credentials')|upper }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="font-mono text-xs text-slate-500 dark:text-slate-400 space-y-1 sm:text-right">
+            <div>Node ID: <strong id="profile-header-node" class="text-slate-800 dark:text-slate-200">{{ state.client_id or 'client_node_01' }}</strong></div>
+            <div>Authenticated: <span class="text-slate-700 dark:text-slate-300">{{ (state.operator_authenticated_at or 'Active Session')[:19]|replace('T', ' ') }}</span></div>
+        </div>
+    </div>
+
+    <!-- Alert Banner -->
+    <div id="profile-alert" class="hidden px-4 py-3 rounded-xl font-mono text-xs border"></div>
+
+    <!-- Two Column Grid: Edit Profile + Danger Zone -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Edit User Info Form (2 cols) -->
+        <div class="lg:col-span-2 edge-card p-5 sm:p-6 rounded-2xl">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200/80 dark:border-white/10">
+                <div>
+                    <h3 class="font-heading text-base font-bold text-slate-900 dark:text-slate-100">Update Operator Information</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Changes are persisted locally in this Edge node&rsquo;s configuration.</p>
+                </div>
+            </div>
+
+            <form id="profile-update-form" onsubmit="handleProfileSave(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="prof-name" class="block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Full / Display Name</label>
+                        <input type="text" id="prof-name" value="{{ state.operator_name or '' }}" placeholder="e.g. Jehad Hasan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                    </div>
+                    <div>
+                        <label for="prof-user" class="block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Operator Username</label>
+                        <input type="text" id="prof-user" value="{{ state.operator_user or '' }}" placeholder="client_node_01" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="prof-email" class="block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Operator Email</label>
+                        <input type="email" id="prof-email" value="{{ state.operator_email or '' }}" placeholder="operator@securefed.internal" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                    </div>
+                    <div>
+                        <label for="prof-client-id" class="block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Edge Node ID</label>
+                        <input type="text" id="prof-client-id" value="{{ state.client_id or 'client_node_01' }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="prof-role" class="block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Role / Designation</label>
+                        <input type="text" id="prof-role" value="{{ state.operator_role or 'Edge Security Operator' }}" placeholder="Edge Security Operator" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                    </div>
+                    <div>
+                        <label for="prof-org" class="block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Organization / Lab</label>
+                        <input type="text" id="prof-org" value="{{ state.operator_org or 'SecureFed-NIDS' }}" placeholder="SecureFed-NIDS" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="prof-notes" class="block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Operator Notes</label>
+                    <textarea id="prof-notes" rows="3" placeholder="Optional deployment or network segment notes..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40">{{ state.operator_notes or '' }}</textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="submit" id="btn-save-profile" class="edge-btn px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-all cursor-pointer">
+                        Save Profile Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Delete Profile / Account Card (1 col) -->
+        <div class="edge-card p-5 sm:p-6 rounded-2xl border border-rose-500/25 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center gap-2.5 text-rose-600 dark:text-rose-400 mb-3">
+                    <i class="iconsax text-xl" icon-name="trash"></i>
+                    <h3 class="font-heading text-base font-bold">Delete User Profile</h3>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+                    Permanently removes your operator profile details (name, email, username, organization, and notes) from this Edge node and immediately signs you out.
+                </p>
+                <div class="p-3 rounded-xl bg-rose-500/5 border border-rose-500/20 font-mono text-[11px] text-rose-700 dark:text-rose-300 mb-4">
+                    Note: Your synced PyTorch ensemble model and DP-SGD settings remain intact for node continuity.
+                </div>
+            </div>
+
+            <button type="button" id="btn-delete-profile" onclick="handleProfileDelete()" class="edge-btn w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-all shadow-sm cursor-pointer">
+                Delete Profile &amp; Sign Out
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showProfileAlert(type, message) {
+        const box = document.getElementById('profile-alert');
+        if (!box) return;
+        if (type === 'success') {
+            box.className = 'px-4 py-3 rounded-xl font-mono text-xs border bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+        } else if (type === 'error') {
+            box.className = 'px-4 py-3 rounded-xl font-mono text-xs border bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30';
+        } else {
+            box.className = 'px-4 py-3 rounded-xl font-mono text-xs border bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30';
+        }
+        box.textContent = message;
+        box.classList.remove('hidden');
+    }
+
+    async function handleProfileSave(event) {
+        event.preventDefault();
+        const btn = document.getElementById('btn-save-profile');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        const payload = {
+            operator_name: document.getElementById('prof-name').value.trim(),
+            operator_user: document.getElementById('prof-user').value.trim(),
+            operator_email: document.getElementById('prof-email').value.trim(),
+            client_id: document.getElementById('prof-client-id').value.trim(),
+            operator_role: document.getElementById('prof-role').value.trim(),
+            operator_org: document.getElementById('prof-org').value.trim(),
+            operator_notes: document.getElementById('prof-notes').value.trim(),
+        };
+
+        try {
+            const res = await fetch('/api/client/profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                const p = data.profile;
+                document.getElementById('profile-header-name').textContent = p.operator_name || p.operator_user || 'Edge Operator';
+                document.getElementById('profile-header-user').textContent = p.operator_user || p.client_id;
+                document.getElementById('profile-header-node').textContent = p.client_id;
+                const initials = (p.operator_name || p.operator_user || p.client_id || 'OP').slice(0, 2).toUpperCase();
+                document.getElementById('profile-avatar').textContent = initials;
+
+                sessionStorage.setItem('securefed_operator_user', p.operator_user || p.client_id);
+                localStorage.setItem('securefed_saved_operator', p.operator_user || p.client_id);
+                if (typeof refreshHeader === 'function') await refreshHeader();
+
+                showProfileAlert('success', data.message || 'Operator profile updated successfully.');
+            } else {
+                showProfileAlert('error', data.detail || 'Failed to update profile.');
+            }
+        } catch (err) {
+            showProfileAlert('error', 'Network error: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Save Profile Changes';
+        }
+    }
+
+    async function handleProfileDelete() {
+        if (!confirm('Are you sure you want to delete your operator profile information and sign out?')) return;
+        const btn = document.getElementById('btn-delete-profile');
+        btn.disabled = true;
+        btn.textContent = 'Deleting...';
+
+        try {
+            if (typeof firebase !== 'undefined' && firebase.auth) {
+                try { await firebase.auth().signOut(); } catch (_) {}
+            }
+            const res = await fetch('/api/client/profile', { method: 'DELETE' });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                sessionStorage.removeItem('securefed_admin_key');
+                sessionStorage.removeItem('securefed_operator_user');
+                localStorage.removeItem('securefed_saved_operator');
+                localStorage.removeItem('securefed_saved_admin_key');
+                window.location.href = data.redirect || '/login?logged_out=1';
+                return;
+            }
+            showProfileAlert('error', data.detail || 'Failed to delete profile.');
+        } catch (err) {
+            showProfileAlert('error', 'Delete error: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Delete Profile & Sign Out';
+        }
+    }
+</script>
+{% endblock %}

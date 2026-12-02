@@ -72,6 +72,11 @@ CLIENT_STATE = {
     "last_hq_push_at": None,
     "last_deployed_source": None,
     "operator_user": None,
+    "operator_name": None,
+    "operator_email": None,
+    "operator_role": "Edge Security Operator",
+    "operator_org": "SecureFed-NIDS",
+    "operator_notes": "",
     "operator_authenticated": False,
     "operator_authenticated_at": None,
     "auth_provider": None,
@@ -155,6 +160,11 @@ def _save_persisted_state() -> None:
             "last_hq_push_at": CLIENT_STATE.get("last_hq_push_at"),
             "last_deployed_source": CLIENT_STATE.get("last_deployed_source"),
             "operator_user": CLIENT_STATE.get("operator_user"),
+            "operator_name": CLIENT_STATE.get("operator_name"),
+            "operator_email": CLIENT_STATE.get("operator_email"),
+            "operator_role": CLIENT_STATE.get("operator_role"),
+            "operator_org": CLIENT_STATE.get("operator_org"),
+            "operator_notes": CLIENT_STATE.get("operator_notes"),
             "operator_authenticated": bool(CLIENT_STATE.get("operator_authenticated", False)),
             "operator_authenticated_at": CLIENT_STATE.get("operator_authenticated_at"),
             "auth_provider": CLIENT_STATE.get("auth_provider"),
@@ -188,7 +198,13 @@ def _restore_persisted_state() -> None:
         CLIENT_STATE["hq_url"] = saved["hq_url"]
     if "auto_push" in saved:
         CLIENT_STATE["auto_push"] = bool(saved["auto_push"])
-    for key in ("last_sync", "last_push", "last_push_info", "last_hq_push_version", "last_hq_push_at", "last_deployed_source", "operator_user", "operator_authenticated", "operator_authenticated_at", "auth_provider", "privacy", "training_logs"):
+    for key in (
+        "last_sync", "last_push", "last_push_info", "last_hq_push_version",
+        "last_hq_push_at", "last_deployed_source", "operator_user",
+        "operator_name", "operator_email", "operator_role", "operator_org", "operator_notes",
+        "operator_authenticated", "operator_authenticated_at", "auth_provider",
+        "privacy", "training_logs",
+    ):
         if saved.get(key) is not None:
             CLIENT_STATE[key] = saved[key]
 
@@ -521,6 +537,16 @@ class ForgotPasswordRequest(BaseModel):
     email: str
 
 
+class ProfileUpdateRequest(BaseModel):
+    operator_user: Optional[str] = None
+    operator_name: Optional[str] = None
+    operator_email: Optional[str] = None
+    operator_role: Optional[str] = None
+    operator_org: Optional[str] = None
+    operator_notes: Optional[str] = None
+    client_id: Optional[str] = None
+
+
 class FirebaseLoginRequest(BaseModel):
     email: Optional[str] = None
     display_name: Optional[str] = None
@@ -567,6 +593,99 @@ def inference_page(request: Request):
     return render_page(request, "inference.html", "inference")
 
 
+@app.get("/profile", response_class=HTMLResponse)
+def profile_page(request: Request):
+    if not CLIENT_STATE.get("operator_authenticated"):
+        return RedirectResponse(url="/login", status_code=302)
+    return render_page(request, "profile.html", "profile")
+
+
+@app.get("/api/client/profile")
+def get_client_profile():
+    """Return the authenticated operator's profile information."""
+    if not CLIENT_STATE.get("operator_authenticated"):
+        raise HTTPException(status_code=401, detail="Operator authentication required.")
+    return {
+        "status": "success",
+        "profile": {
+            "operator_user": CLIENT_STATE.get("operator_user") or "",
+            "operator_name": CLIENT_STATE.get("operator_name") or "",
+            "operator_email": CLIENT_STATE.get("operator_email") or "",
+            "operator_role": CLIENT_STATE.get("operator_role") or "Edge Security Operator",
+            "operator_org": CLIENT_STATE.get("operator_org") or "SecureFed-NIDS",
+            "operator_notes": CLIENT_STATE.get("operator_notes") or "",
+            "client_id": CLIENT_STATE.get("client_id") or "client_node_01",
+            "auth_provider": CLIENT_STATE.get("auth_provider") or "credentials",
+            "authenticated_at": CLIENT_STATE.get("operator_authenticated_at"),
+        },
+    }
+
+
+@app.post("/api/client/profile")
+def update_client_profile(payload: ProfileUpdateRequest):
+    """Update the authenticated operator's profile information and persist to disk."""
+    if not CLIENT_STATE.get("operator_authenticated"):
+        raise HTTPException(status_code=401, detail="Operator authentication required.")
+
+    if payload.operator_user is not None and payload.operator_user.strip():
+        CLIENT_STATE["operator_user"] = payload.operator_user.strip()
+    if payload.operator_name is not None:
+        CLIENT_STATE["operator_name"] = payload.operator_name.strip() or None
+    if payload.operator_email is not None:
+        email = payload.operator_email.strip()
+        if email and "@" not in email:
+            raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+        CLIENT_STATE["operator_email"] = email or None
+    if payload.operator_role is not None:
+        CLIENT_STATE["operator_role"] = payload.operator_role.strip() or "Edge Security Operator"
+    if payload.operator_org is not None:
+        CLIENT_STATE["operator_org"] = payload.operator_org.strip() or "SecureFed-NIDS"
+    if payload.operator_notes is not None:
+        CLIENT_STATE["operator_notes"] = payload.operator_notes.strip()
+    if payload.client_id is not None and payload.client_id.strip():
+        CLIENT_STATE["client_id"] = payload.client_id.strip()
+
+    _save_persisted_state()
+    return {
+        "status": "success",
+        "message": "Operator profile updated successfully.",
+        "profile": {
+            "operator_user": CLIENT_STATE.get("operator_user") or "",
+            "operator_name": CLIENT_STATE.get("operator_name") or "",
+            "operator_email": CLIENT_STATE.get("operator_email") or "",
+            "operator_role": CLIENT_STATE.get("operator_role") or "Edge Security Operator",
+            "operator_org": CLIENT_STATE.get("operator_org") or "SecureFed-NIDS",
+            "operator_notes": CLIENT_STATE.get("operator_notes") or "",
+            "client_id": CLIENT_STATE.get("client_id") or "client_node_01",
+            "auth_provider": CLIENT_STATE.get("auth_provider") or "credentials",
+            "authenticated_at": CLIENT_STATE.get("operator_authenticated_at"),
+        },
+    }
+
+
+@app.delete("/api/client/profile")
+def delete_client_profile():
+    """Delete operator profile information and sign out of the current Edge session."""
+    if not CLIENT_STATE.get("operator_authenticated"):
+        raise HTTPException(status_code=401, detail="Operator authentication required.")
+
+    CLIENT_STATE["operator_user"] = None
+    CLIENT_STATE["operator_name"] = None
+    CLIENT_STATE["operator_email"] = None
+    CLIENT_STATE["operator_role"] = "Edge Security Operator"
+    CLIENT_STATE["operator_org"] = "SecureFed-NIDS"
+    CLIENT_STATE["operator_notes"] = ""
+    CLIENT_STATE["operator_authenticated"] = False
+    CLIENT_STATE["operator_authenticated_at"] = None
+    CLIENT_STATE["auth_provider"] = None
+    _save_persisted_state()
+    return {
+        "status": "success",
+        "message": "Operator profile info deleted and session closed.",
+        "redirect": "/login?logged_out=1",
+    }
+
+
 @app.get("/api/client/status")
 def get_client_status():
     return {"status": "success", "client_state": CLIENT_STATE}
@@ -594,6 +713,10 @@ def client_login(payload: LoginRequest):
     auth_key = key
 
     CLIENT_STATE["operator_user"] = username
+    if payload.display_name:
+        CLIENT_STATE["operator_name"] = payload.display_name.strip()
+    if payload.email:
+        CLIENT_STATE["operator_email"] = payload.email.strip()
     CLIENT_STATE["operator_authenticated"] = True
     CLIENT_STATE["operator_authenticated_at"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     CLIENT_STATE["auth_provider"] = provider
@@ -616,6 +739,10 @@ def client_firebase_login(payload: FirebaseLoginRequest):
     provider = (payload.auth_provider or "firebase").lower()
     
     CLIENT_STATE["operator_user"] = username
+    if payload.display_name:
+        CLIENT_STATE["operator_name"] = payload.display_name.strip()
+    if payload.email:
+        CLIENT_STATE["operator_email"] = payload.email.strip()
     CLIENT_STATE["operator_authenticated"] = True
     CLIENT_STATE["operator_authenticated_at"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     CLIENT_STATE["auth_provider"] = provider
