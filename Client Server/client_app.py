@@ -1246,12 +1246,12 @@ async def train_local_model(payload: TrainLocalRequest):
     if model is None:
         raise HTTPException(status_code=400, detail="No model loaded on client. Pull model from HQ first.")
 
-    # Unpack request fields (kept as local variables so the existing training logic remains unchanged)
+    # Unpack training hyperparameters; DP guardrails are strictly fixed on Edge
     epochs = int(payload.epochs)
     batch_size = int(payload.batch_size)
     learning_rate = float(payload.learning_rate)
-    clipping_norm = float(payload.clipping_norm)
-    noise_multiplier = float(payload.noise_multiplier)
+    clipping_norm = 1.0      # Strictly fixed: C = 1.0
+    noise_multiplier = 1.1   # Strictly fixed: sigma = 1.1
 
     try:
         content = base64.b64decode(payload.file_b64)
