@@ -540,7 +540,10 @@ def client_dashboard(request: Request):
 def login_page(request: Request):
     if CLIENT_STATE.get("operator_authenticated") and request.query_params.get("logged_out") != "1":
         return RedirectResponse(url="/", status_code=302)
-    return render_page(request, "login.html", "login")
+    resp = render_page(request, "login.html", "login")
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    resp.headers["Pragma"] = "no-cache"
+    return resp
 
 
 @app.get("/sync", response_class=HTMLResponse)
