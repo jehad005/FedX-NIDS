@@ -357,6 +357,24 @@
             transition: color 0.2s ease;
         }
 
+        @keyframes formItemIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #signin-panel > *, #forgot-panel > * {
+            animation: formItemIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        #signin-panel > *:nth-child(2), #forgot-panel > *:nth-child(2) { animation-delay: 0.05s; }
+        #signin-panel > *:nth-child(3), #forgot-panel > *:nth-child(3) { animation-delay: 0.1s; }
+        #signin-panel > *:nth-child(4), #forgot-panel > *:nth-child(4) { animation-delay: 0.15s; }
+
         .clean-input {
             width: 100%;
             height: 45px;
@@ -366,7 +384,7 @@
             border-radius: 0.65rem;
             color: var(--text-primary);
             font-size: 0.88rem;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            transition: border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.28s ease;
         }
 
         .clean-input:focus {
@@ -695,22 +713,15 @@
 
     <script>
         /* ==============================================================
-           60fps requestAnimationFrame Encrypted Text Reveal (Login Only)
+           Zero-Reflow 120fps requestAnimationFrame Encrypted Reveal
            ============================================================== */
         const CIPHER_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#$%&*+-=?';
 
-        function escapeHtml(ch) {
-            if (ch === '&') return '&amp;';
-            if (ch === '<') return '&lt;';
-            if (ch === '>') return '&gt;';
-            return ch;
+        function easeOutExpo(t) {
+            return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
         }
 
-        function easeOutCubic(t) {
-            return 1 - Math.pow(1 - t, 3);
-        }
-
-        function animateEncryptedText(el, targetText, durationMs = 700) {
+        function animateEncryptedText(el, targetText, durationMs = 780) {
             if (!el) return;
             if (el._encRaf) {
                 cancelAnimationFrame(el._encRaf);
@@ -718,42 +729,41 @@
             }
             const text = targetText ?? el.dataset.encText ?? el.textContent;
             const len = text.length;
-            const totalDuration = Math.max(380, Math.min(1150, len * (durationMs / 25)));
+            const totalDuration = Math.max(420, Math.min(1150, len * (durationMs / 24)));
             const start = performance.now();
             let lastScrambleAt = 0;
-            let cachedCipher = text.split('').map((ch) =>
-                (ch === ' ' || ch === '·') ? ch : CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)]
-            );
+
+            el.textContent = '';
+            const plainNode = document.createTextNode('');
+            const cipherSpan = document.createElement('span');
+            cipherSpan.className = 'enc-char';
+            el.appendChild(plainNode);
+            el.appendChild(cipherSpan);
+
+            const buf = new Array(len);
+            for (let i = 0; i < len; i++) {
+                buf[i] = (text[i] === ' ' || text[i] === '·')
+                    ? text[i]
+                    : CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
+            }
 
             function frame(now) {
                 const elapsed = now - start;
                 const progress = Math.min(1, elapsed / totalDuration);
-                const eased = easeOutCubic(progress);
-                const revealCount = Math.floor(eased * len);
+                const revealCount = Math.floor(easeOutExpo(progress) * len);
 
-                if (now - lastScrambleAt > 34) {
+                if (now - lastScrambleAt > 36) {
                     lastScrambleAt = now;
-                    for (let i = revealCount; i < len; i++) {
+                    const end = Math.min(len, revealCount + 8);
+                    for (let i = revealCount; i < end; i++) {
                         if (text[i] !== ' ' && text[i] !== '·') {
-                            cachedCipher[i] = CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
+                            buf[i] = CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
                         }
                     }
                 }
 
-                let html = '';
-                for (let i = 0; i < len; i++) {
-                    const ch = text[i];
-                    if (ch === ' ' || ch === '·') {
-                        html += ch;
-                    } else if (i < revealCount) {
-                        html += escapeHtml(ch);
-                    } else if (i < revealCount + 4) {
-                        html += `<span class="enc-char">${escapeHtml(cachedCipher[i])}</span>`;
-                    } else {
-                        html += `<span class="enc-char" style="opacity:0.35">${escapeHtml(cachedCipher[i])}</span>`;
-                    }
-                }
-                el.innerHTML = html;
+                plainNode.nodeValue = text.slice(0, revealCount);
+                cipherSpan.textContent = buf.slice(revealCount, Math.min(len, revealCount + 6)).join('');
 
                 if (progress < 1) {
                     el._encRaf = requestAnimationFrame(frame);
@@ -767,22 +777,28 @@
         }
 
         function initEncryptedTexts() {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
             document.querySelectorAll('.enc-text').forEach((el) => {
                 const text = el.dataset.encText || el.textContent.trim();
                 const delay = parseInt(el.dataset.encDelay || '0', 10);
                 const speed = parseInt(el.dataset.encSpeed || '22', 10);
 
-                el.innerHTML = text.split('').map((ch) => {
-                    if (ch === ' ' || ch === '·') return ch;
-                    const rand = CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
-                    return `<span class="enc-char" style="opacity:0.35">${escapeHtml(rand)}</span>`;
-                }).join('');
+                el.textContent = '';
+                const initSpan = document.createElement('span');
+                initSpan.className = 'enc-char';
+                initSpan.style.opacity = '0.45';
+                initSpan.textContent = text.slice(0, Math.min(text.length, 8)).replace(/[^\s·]/g, () =>
+                    CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)]
+                );
+                el.appendChild(initSpan);
 
-                setTimeout(() => animateEncryptedText(el, text, speed * 26), delay);
+                setTimeout(() => animateEncryptedText(el, text, speed * 28), delay);
 
                 if (el.dataset.encHover === 'true') {
                     el.addEventListener('mouseenter', () => {
-                        if (!el._encRaf) animateEncryptedText(el, text, 550);
+                        if (!el._encRaf) animateEncryptedText(el, text, 520);
                     });
                 }
             });
