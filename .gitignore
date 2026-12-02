@@ -16,17 +16,11 @@ mlruns/
 *.log
 
 # Large Datasets & Model Artifacts
-hq_store/*
-!hq_store/training_logs/
-!hq_store/training_logs/**
-!hq_store/training_logs/*.log
+hq_store/training_uploads/
 data/*.csv
 data/noniid_clients/
 data/*.parquet
 data/*.pq
-Client Server/local_models/
-*.pt
-*.pth
 !edge_deployment/client_config.json
 
 # Environment & Secrets

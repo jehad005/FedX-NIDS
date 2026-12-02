@@ -1,0 +1,22 @@
+{
+  "aggregated_version": "1.0.10",
+  "base_version": "1.0.9",
+  "method": "fedavg",
+  "aggregated_at": "2026-11-15T16:20:29.394032+00:00",
+  "total_samples": 500,
+  "client_ids": [
+    "edge_node_test"
+  ],
+  "update_ids": [
+    10
+  ],
+  "archived_files": [
+    {
+      "update_id": 10,
+      "client_id": "edge_node_test",
+      "samples": 500,
+      "round": 2,
+      "file": "/run/media/reaper/Project/NIDS/NIDS/part1/hq_store/aggregated_updates/v1.0.10/edge_node_test_20261115T162023Z_r2.pt"
+    }
+  ]
+}
