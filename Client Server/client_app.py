@@ -713,8 +713,6 @@ def client_login(payload: LoginRequest):
     auth_key = key
 
     CLIENT_STATE["operator_user"] = username
-    if payload.display_name:
-        CLIENT_STATE["operator_name"] = payload.display_name.strip()
     if payload.email:
         CLIENT_STATE["operator_email"] = payload.email.strip()
     CLIENT_STATE["operator_authenticated"] = True
