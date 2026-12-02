@@ -3,177 +3,272 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOC Administrator Sign In · SecureFed HQ</title>
+    <title>Sign In · SecureFed HQ</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://iconsax.gitlab.io/i/icons.css" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/modern_hq.css?v=12">
     <script src="/static/js/hq_theme.js?v=2"></script>
     <style>
         :root {
+            --split-bg: #f8fafc;
+            --form-bg: #ffffff;
+            --form-border: #e2e8f0;
+            --input-surface: #f8fafc;
+            --input-stroke: #cbd5e1;
             --enc-cipher: #2563eb;
-            --enc-glow: rgba(37, 99, 235, 0.14);
+            --enc-glow: rgba(37, 99, 235, 0.16);
         }
         html.dark {
+            --split-bg: #020617;
+            --form-bg: #0b1120;
+            --form-border: #1e293b;
+            --input-surface: #0f172a;
+            --input-stroke: #334155;
             --enc-cipher: #38bdf8;
-            --enc-glow: rgba(56, 189, 248, 0.16);
+            --enc-glow: rgba(56, 189, 248, 0.22);
         }
 
+        * { box-sizing: border-box; }
+
         body {
+            margin: 0;
             min-height: 100vh;
+            background: var(--split-bg);
+            color: var(--text-primary);
+            font-family: var(--font-body);
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--body-bg);
-            background-image: var(--body-ambient);
-            background-attachment: fixed;
-            font-family: var(--font-body);
-            color: var(--text-primary);
-            overflow-x: hidden;
-            position: relative;
-            padding: 1.5rem;
+            padding: 1.25rem;
         }
 
-        /* Minimal Clean Dot Grid */
-        body::before {
+        /* Split-Screen Shell */
+        .auth-shell {
+            width: 100%;
+            max-width: 940px;
+            min-height: 560px;
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            border-radius: 1.35rem;
+            overflow: hidden;
+            background: var(--form-bg);
+            border: 1px solid var(--form-border);
+            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.22);
+        }
+
+        /* Left Brand & Security Showcase Panel */
+        .auth-brand-panel {
+            position: relative;
+            background: linear-gradient(155deg, #0b1120 0%, #0f172a 55%, #0c4a6e 100%);
+            color: #f8fafc;
+            padding: 2.75rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        /* Subtle Architectural Grid */
+        .auth-brand-panel::before {
             content: '';
             position: absolute;
             inset: 0;
-            background-image: radial-gradient(rgba(37, 99, 235, 0.10) 1px, transparent 1px);
-            background-size: 26px 26px;
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
             pointer-events: none;
-            opacity: 0.75;
-            z-index: 0;
         }
 
-        .login-container {
+        /* Soft Ambient Glow */
+        .auth-brand-panel::after {
+            content: '';
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.22) 0%, transparent 70%);
+            bottom: -70px;
+            right: -60px;
+            pointer-events: none;
+        }
+
+        .brand-top, .brand-middle, .brand-bottom {
             position: relative;
             z-index: 1;
-            width: 100%;
-            max-width: 430px;
         }
 
-        .login-card {
-            background: var(--card-bg);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--card-border);
-            border-radius: 1.25rem;
-            box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.18);
-            padding: 2.25rem 2.1rem 1.85rem;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        .brand-logo-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
         }
 
-        .brand-badge-icon {
-            width: 54px;
-            height: 54px;
-            border-radius: 0.95rem;
-            background: linear-gradient(135deg, rgba(37, 99, 235, 0.15), rgba(14, 165, 233, 0.15));
-            border: 1px solid rgba(37, 99, 235, 0.28);
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 0.75rem;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            font-size: 1.35rem;
+            color: #38bdf8;
+        }
+
+        .brand-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: #ffffff;
+        }
+
+        .brand-headline {
             font-size: 1.65rem;
-            color: var(--accent-primary);
-            box-shadow: 0 8px 22px -6px var(--enc-glow);
-            margin-bottom: 1rem;
-            position: relative;
-        }
-
-        .brand-badge-icon::after {
-            content: '';
-            position: absolute;
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background: #10b981;
-            bottom: -2px;
-            right: -2px;
-            border: 2px solid var(--card-bg);
-            box-shadow: 0 0 8px #10b981;
-        }
-
-        .hq-title {
-            font-size: 1.5rem;
             font-weight: 800;
+            line-height: 1.25;
             letter-spacing: -0.025em;
-            margin-bottom: 0.35rem;
-            cursor: default;
+            margin-bottom: 0.85rem;
+            color: #ffffff;
         }
 
-        .access-pill {
+        .brand-desc {
+            font-size: 0.86rem;
+            line-height: 1.55;
+            color: #94a3b8;
+            margin-bottom: 1.75rem;
+        }
+
+        .spec-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        .spec-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 0.7rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.8rem;
+            color: #e2e8f0;
+        }
+
+        .spec-item i {
+            color: #38bdf8;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .brand-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: #64748b;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 1rem;
+        }
+
+        .status-dot {
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
-            font-size: 0.69rem;
-            letter-spacing: 0.08em;
-            font-weight: 600;
-            padding: 0.28rem 0.7rem;
-            border-radius: 999px;
-            background: rgba(37, 99, 235, 0.10);
-            color: var(--accent-primary);
-            border: 1px solid rgba(37, 99, 235, 0.20);
-            margin-bottom: 0.65rem;
+            color: #34d399;
         }
 
-        /* Encrypted Text Animation Styling */
-        .enc-char {
-            color: var(--enc-cipher);
-            opacity: 0.85;
-            text-shadow: 0 0 8px var(--enc-glow);
+        .status-dot::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
         }
 
-        .login-subtitle {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            line-height: 1.45;
-            margin-bottom: 0;
-        }
-
-        .login-input-group {
+        /* Right Sign-In Form Panel */
+        .auth-form-panel {
+            padding: 2.75rem 2.6rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
             position: relative;
-            margin-bottom: 1rem;
+            background: var(--form-bg);
         }
 
-        .login-input-group .input-icon {
+        .theme-corner-btn {
             position: absolute;
-            left: 0.95rem;
+            top: 1.25rem;
+            right: 1.25rem;
+        }
+
+        .form-heading {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.35rem;
+            color: var(--text-primary);
+        }
+
+        .form-subheading {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            margin-bottom: 1.65rem;
+        }
+
+        .field-label {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.4rem;
+            display: block;
+        }
+
+        .input-wrap {
+            position: relative;
+            margin-bottom: 1.15rem;
+        }
+
+        .input-wrap .field-icon {
+            position: absolute;
+            left: 0.9rem;
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-muted);
-            font-size: 1.15rem;
+            font-size: 1.1rem;
             pointer-events: none;
             transition: color 0.2s ease;
-            z-index: 4;
         }
 
-        .login-input {
+        .clean-input {
             width: 100%;
             height: 46px;
-            padding: 0.6rem 2.75rem 0.6rem 2.75rem;
-            background: var(--input-bg);
-            border: 1px solid var(--input-border);
-            border-radius: 0.75rem;
+            padding: 0.6rem 2.65rem 0.6rem 2.65rem;
+            background: var(--input-surface);
+            border: 1px solid var(--input-stroke);
+            border-radius: 0.65rem;
             color: var(--text-primary);
             font-size: 0.9rem;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .login-input:focus {
+        .clean-input:focus {
             outline: none;
-            border-color: var(--accent-primary);
-            box-shadow: var(--focus-ring);
-            background: rgba(255, 255, 255, 0.96);
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
         }
 
-        html.dark .login-input:focus {
-            background: rgba(15, 23, 42, 0.96);
+        .clean-input:focus + .field-icon {
+            color: #2563eb;
         }
 
-        .login-input:focus + .input-icon {
-            color: var(--accent-primary);
-        }
-
-        .password-toggle-btn {
+        .pw-toggle {
             position: absolute;
             right: 0.7rem;
             top: 50%;
@@ -182,186 +277,209 @@
             border: none;
             color: var(--text-muted);
             cursor: pointer;
-            padding: 0.35rem;
-            font-size: 1.1rem;
+            padding: 0.3rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 0.375rem;
-            z-index: 5;
         }
 
-        .password-toggle-btn:hover {
+        .pw-toggle:hover {
             color: var(--text-primary);
         }
 
-        .btn-login-submit {
+        .btn-auth {
             height: 46px;
-            border-radius: 0.75rem;
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            width: 100%;
+            border-radius: 0.65rem;
+            background: #2563eb;
             border: none;
             color: #ffffff;
             font-weight: 600;
             font-size: 0.92rem;
-            letter-spacing: 0.02em;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.45);
-            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
             cursor: pointer;
+            transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
         }
 
-        .btn-login-submit:hover:not(:disabled) {
-            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+        .btn-auth:hover:not(:disabled) {
+            background: #1d4ed8;
             transform: translateY(-1px);
-            box-shadow: 0 10px 24px -4px rgba(37, 99, 235, 0.55);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
         }
 
-        .btn-login-submit:active:not(:disabled) {
-            transform: translateY(0);
+        .btn-auth:disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
         }
 
-        .demo-chip {
+        .helper-link {
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: #2563eb;
+            font-size: 0.78rem;
+            font-weight: 600;
             cursor: pointer;
-            border: 1px solid var(--card-border);
-            background: var(--inset-bg);
-            transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
-            font-size: 0.74rem;
-            color: var(--text-muted);
+            text-decoration: none;
         }
 
-        .demo-chip:hover {
-            border-color: var(--accent-primary);
-            background: rgba(37, 99, 235, 0.08);
-            color: var(--text-primary);
+        .helper-link:hover {
+            text-decoration: underline;
         }
 
-        .security-footer {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 0.65rem;
-            font-size: 0.68rem;
-            color: var(--text-muted);
-            opacity: 0.85;
-            margin-top: 1.35rem;
-            padding-top: 0.9rem;
-            border-top: 1px solid var(--card-border);
+        /* Encrypted Animation Cipher Character */
+        .enc-char {
+            color: var(--enc-cipher);
+            text-shadow: 0 0 8px var(--enc-glow);
+        }
+        .auth-brand-panel .enc-char {
+            color: #38bdf8;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
         }
 
-        .theme-top-toggle {
-            position: absolute;
-            top: 1.4rem;
-            right: 1.4rem;
-            z-index: 10;
+        @media (max-width: 820px) {
+            .auth-shell {
+                grid-template-columns: 1fr;
+                max-width: 440px;
+                min-height: auto;
+            }
+            .auth-brand-panel {
+                padding: 1.75rem 1.75rem 1.5rem;
+            }
+            .spec-list, .brand-bottom {
+                display: none;
+            }
+            .brand-desc {
+                margin-bottom: 0;
+            }
+            .auth-form-panel {
+                padding: 2rem 1.75rem;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- Top Right Dark/Light Mode Switcher -->
-    <div class="theme-top-toggle">
-        <button type="button" class="theme-toggle-btn" onclick="toggleHqTheme()" title="Toggle Theme" aria-label="Toggle Theme">
-            <i id="hq-theme-icon" class="iconsax" icon-name="moon"></i>
-        </button>
-    </div>
+    <div class="auth-shell">
+        <!-- Left Showcase Panel -->
+        <aside class="auth-brand-panel">
+            <div class="brand-top">
+                <div class="brand-logo-row">
+                    <div class="brand-mark">
+                        <i class="iconsax" icon-name="shield-security"></i>
+                    </div>
+                    <span class="brand-name enc-text" data-enc-text="SecureFed HQ" data-enc-delay="0" data-enc-speed="30" data-enc-hover="true">SecureFed HQ</span>
+                </div>
+            </div>
 
-    <div class="login-container">
-        <div class="login-card">
-            <!-- Header -->
-            <div class="text-center mb-4">
-                <div class="brand-badge-icon">
-                    <i class="iconsax" icon-name="shield-security"></i>
+            <div class="brand-middle my-4">
+                <h1 class="brand-headline enc-text" data-enc-text="Zero-Trust Federated Control Plane" data-enc-delay="100" data-enc-speed="20">
+                    Zero-Trust Federated Control Plane
+                </h1>
+                <p class="brand-desc enc-text" data-enc-text="Central orchestration for privacy-preserving intrusion detection across distributed edge nodes." data-enc-delay="220" data-enc-speed="12">
+                    Central orchestration for privacy-preserving intrusion detection across distributed edge nodes.
+                </p>
+
+                <div class="spec-list font-mono">
+                    <div class="spec-item">
+                        <i class="iconsax" icon-name="lock-1"></i>
+                        <span class="enc-text" data-enc-text="DP-SGD Edge Privacy · ε ≈ 1.80, δ = 10⁻⁵" data-enc-delay="340" data-enc-speed="18">DP-SGD Edge Privacy · ε ≈ 1.80, δ = 10⁻⁵</span>
+                    </div>
+                    <div class="spec-item">
+                        <i class="iconsax" icon-name="cpu-charge"></i>
+                        <span class="enc-text" data-enc-text="9-Algo Aggregation · FedProx & Byzantine" data-enc-delay="440" data-enc-speed="18">9-Algo Aggregation · FedProx &amp; Byzantine</span>
+                    </div>
+                    <div class="spec-item">
+                        <i class="iconsax" icon-name="activity"></i>
+                        <span class="enc-text" data-enc-text="Ensemble GRU + LSTM · Global v2.0.2" data-enc-delay="540" data-enc-speed="18">Ensemble GRU + LSTM · Global v2.0.2</span>
+                    </div>
                 </div>
-                <h1 class="hq-title enc-text" data-enc-text="SecureFed HQ" data-enc-delay="0" data-enc-speed="34" data-enc-hover="true">SecureFed HQ</h1>
-                <div class="access-pill font-mono">
-                    <span class="system-indicator bg-success" style="width:6px; height:6px; border-radius:50%; display:inline-block;"></span>
-                    <span class="enc-text" data-enc-text="SOC CONTROL PLANE · RESTRICTED" data-enc-delay="140" data-enc-speed="22">SOC CONTROL PLANE · RESTRICTED</span>
-                </div>
-                <p class="login-subtitle enc-text" data-enc-text="Authorized administrators only. Session keys are cryptographically verified." data-enc-delay="280" data-enc-speed="14">
-                    Authorized administrators only. Session keys are cryptographically verified.
+            </div>
+
+            <div class="brand-bottom font-mono">
+                <span class="status-dot enc-text" data-enc-text="CONTROL PLANE ONLINE" data-enc-delay="640" data-enc-speed="24">CONTROL PLANE ONLINE</span>
+                <span>PORT 8001</span>
+            </div>
+        </aside>
+
+        <!-- Right Sign-In Panel -->
+        <main class="auth-form-panel">
+            <div class="theme-corner-btn">
+                <button type="button" class="theme-toggle-btn" onclick="toggleHqTheme()" title="Toggle Theme" aria-label="Toggle Theme">
+                    <i id="hq-theme-icon" class="iconsax" icon-name="moon"></i>
+                </button>
+            </div>
+
+            <div>
+                <h2 class="form-heading enc-text" data-enc-text="Administrator Sign In" data-enc-delay="120" data-enc-speed="24">Administrator Sign In</h2>
+                <p class="form-subheading enc-text" data-enc-text="Enter your SOC credentials to unlock HQ telemetry." data-enc-delay="260" data-enc-speed="16">
+                    Enter your SOC credentials to unlock HQ telemetry.
                 </p>
             </div>
 
-            <!-- Dynamic Alert Message -->
+            <!-- Dynamic Alert Box -->
             <div id="login-alert" class="alert d-none py-2 px-3 small rounded-3 mb-3 font-mono" role="alert"></div>
 
-            <!-- Sign In Form -->
             <form id="login-form" onsubmit="handleLoginSubmit(event)" autocomplete="off">
                 <input type="hidden" id="next-url" value="{{ next or '/' }}">
 
-                <!-- Username Input -->
-                <div class="login-input-group">
-                    <input
-                        type="text"
-                        id="login-username"
-                        class="login-input font-mono"
-                        placeholder="Admin Username (e.g. admin)"
-                        required
-                        autofocus
-                        value="admin"
-                    >
-                    <i class="iconsax input-icon" icon-name="security-user"></i>
+                <div>
+                    <label for="login-username" class="field-label font-mono">Username</label>
+                    <div class="input-wrap">
+                        <input
+                            type="text"
+                            id="login-username"
+                            class="clean-input font-mono"
+                            placeholder="admin"
+                            required
+                            autofocus
+                            value="admin"
+                        >
+                        <i class="iconsax field-icon" icon-name="security-user"></i>
+                    </div>
                 </div>
 
-                <!-- Password / Key Input -->
-                <div class="login-input-group">
-                    <input
-                        type="password"
-                        id="login-password"
-                        class="login-input font-mono"
-                        placeholder="Master Secret Key / Password"
-                        required
-                    >
-                    <i class="iconsax input-icon" icon-name="key-square"></i>
-                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility()" title="Toggle password visibility" aria-label="Toggle password visibility">
-                        <i id="password-toggle-icon" class="iconsax" icon-name="eye"></i>
-                    </button>
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="login-password" class="field-label font-mono mb-0">Secret Key</label>
+                        <button type="button" class="helper-link font-mono" onclick="fillDefaultCredentials()">
+                            Auto-fill demo
+                        </button>
+                    </div>
+                    <div class="input-wrap">
+                        <input
+                            type="password"
+                            id="login-password"
+                            class="clean-input font-mono"
+                            placeholder="Enter master password"
+                            required
+                        >
+                        <i class="iconsax field-icon" icon-name="key-square"></i>
+                        <button type="button" class="pw-toggle" onclick="togglePasswordVisibility()" title="Show/Hide Password" aria-label="Toggle password visibility">
+                            <i id="password-toggle-icon" class="iconsax" icon-name="eye"></i>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Options Row -->
-                <div class="d-flex justify-content-between align-items-center mb-3 small">
+                <div class="d-flex justify-content-between align-items-center mb-4 small">
                     <div class="form-check mb-0">
                         <input class="form-check-input" type="checkbox" id="remember-me" checked>
-                        <label class="form-check-label text-muted" for="remember-me" style="font-size: 0.79rem;">
-                            Keep 24h Station Active
+                        <label class="form-check-label text-muted" for="remember-me" style="font-size: 0.8rem;">
+                            Keep 24h session active
                         </label>
                     </div>
-                    <span class="text-success font-mono" style="font-size: 0.72rem; font-weight: 600;">
-                        <span class="enc-text" data-enc-text="TLS · ONLINE" data-enc-delay="420" data-enc-speed="30">TLS · ONLINE</span>
-                    </span>
+                    <span class="text-muted font-mono" style="font-size: 0.72rem;">HMAC-SHA256</span>
                 </div>
 
-                <!-- Submit Button -->
-                <button type="submit" id="btn-submit" class="btn btn-login-submit w-100">
+                <button type="submit" id="btn-submit" class="btn-auth">
                     <i class="iconsax" icon-name="unlock" id="btn-icon"></i>
-                    <span id="btn-text" class="enc-text" data-enc-text="Authenticate as Admin" data-enc-delay="350" data-enc-speed="24">Authenticate as Admin</span>
+                    <span id="btn-text" class="enc-text" data-enc-text="Authenticate & Enter HQ" data-enc-delay="380" data-enc-speed="22">Authenticate &amp; Enter HQ</span>
                 </button>
             </form>
-
-            <!-- Quick Fill Helper -->
-            <div class="text-center mt-3">
-                <button
-                    type="button"
-                    class="demo-chip px-3 py-1 rounded-pill font-mono d-inline-flex align-items-center gap-2"
-                    onclick="fillDefaultCredentials()"
-                    title="Auto-fill default SOC admin credentials"
-                >
-                    <i class="iconsax text-primary" icon-name="flash-circle"></i>
-                    <span class="enc-text" data-enc-text="Auto-fill: admin / admin123" data-enc-delay="520" data-enc-speed="22">Auto-fill: admin / admin123</span>
-                </button>
-            </div>
-
-            <!-- Clean Security Footer -->
-            <div class="security-footer font-mono">
-                <span class="enc-text" data-enc-text="Zero-Trust" data-enc-delay="620" data-enc-speed="28">Zero-Trust</span>
-                <span>·</span>
-                <span class="enc-text" data-enc-text="HMAC-SHA256" data-enc-delay="680" data-enc-speed="28">HMAC-SHA256</span>
-                <span>·</span>
-                <span class="enc-text" data-enc-text="HQ :8001" data-enc-delay="740" data-enc-speed="28">HQ :8001</span>
-            </div>
-        </div>
+        </main>
     </div>
 
     <script>
@@ -377,7 +495,7 @@
             return ch;
         }
 
-        function animateEncryptedText(el, targetText, stepMs = 26) {
+        function animateEncryptedText(el, targetText, stepMs = 24) {
             if (!el) return;
             if (el._encTimer) {
                 clearInterval(el._encTimer);
@@ -402,7 +520,6 @@
                 }
                 el.innerHTML = html;
 
-                // Advance reveal smoothly (2 ticks per char for crisp scramble feel)
                 tick++;
                 if (tick >= 2) {
                     tick = 0;
@@ -418,13 +535,11 @@
         }
 
         function initEncryptedTexts() {
-            const elements = document.querySelectorAll('.enc-text');
-            elements.forEach((el) => {
+            document.querySelectorAll('.enc-text').forEach((el) => {
                 const text = el.dataset.encText || el.textContent.trim();
                 const delay = parseInt(el.dataset.encDelay || '0', 10);
-                const speed = parseInt(el.dataset.encSpeed || '24', 10);
+                const speed = parseInt(el.dataset.encSpeed || '22', 10);
 
-                // Start scrambled immediately so there is no flash of plain text
                 el.innerHTML = text.split('').map((ch) => {
                     if (ch === ' ' || ch === '·') return ch;
                     const rand = CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
@@ -435,7 +550,7 @@
 
                 if (el.dataset.encHover === 'true') {
                     el.addEventListener('mouseenter', () => {
-                        if (!el._encTimer) animateEncryptedText(el, text, 26);
+                        if (!el._encTimer) animateEncryptedText(el, text, 24);
                     });
                 }
             });
@@ -462,7 +577,7 @@
             const alertBox = document.getElementById('login-alert');
             alertBox.className = 'alert alert-info py-2 px-3 small rounded-3 mb-3 font-mono';
             alertBox.classList.remove('d-none');
-            animateEncryptedText(alertBox, 'Credentials decrypted & loaded. Ready to authenticate.', 16);
+            animateEncryptedText(alertBox, 'Demo credentials decrypted & loaded.', 16);
         }
 
         async function handleLoginSubmit(event) {
@@ -532,7 +647,7 @@
             } finally {
                 btn.disabled = false;
                 btnIcon.setAttribute('icon-name', 'unlock');
-                animateEncryptedText(btnText, 'Authenticate as Admin', 18);
+                animateEncryptedText(btnText, 'Authenticate & Enter HQ', 18);
             }
         }
 
