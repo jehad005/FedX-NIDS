@@ -12,8 +12,7 @@
         }
     </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://iconsax.gitlab.io/i/icons.css" rel="stylesheet">
-    <!-- Firebase Compat SDK for Google & GitHub SSO -->
+    <!-- Firebase Compat SDK for Email/Password, Google & GitHub SSO -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script>
@@ -75,59 +74,43 @@
         }
 
         .font-mono { font-family: var(--font-mono); }
+        .text-muted, .form-check-label { color: var(--text-muted) !important; }
+        .form-check-input {
+            background-color: var(--input-surface);
+            border-color: var(--input-stroke);
+        }
+        .form-check-input:checked {
+            background-color: #0d9488;
+            border-color: #0d9488;
+        }
 
         @keyframes shellEnter {
-            0% {
-                opacity: 0;
-                transform: translateY(18px) scale(0.985);
-                filter: blur(6px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-                filter: blur(0);
-            }
+            0% { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(6px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
         }
-
         @keyframes orbFloat {
-            0%, 100% {
-                transform: translate(0, 0) scale(1);
-                opacity: 0.75;
-            }
-            50% {
-                transform: translate(-18px, -16px) scale(1.12);
-                opacity: 1;
-            }
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.75; }
+            50% { transform: translate(-18px, -16px) scale(1.12); opacity: 1; }
         }
-
         @keyframes specSlideIn {
-            0% {
-                opacity: 0;
-                transform: translateX(-14px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateX(0);
-            }
+            0% { opacity: 0; transform: translateX(-14px); }
+            100% { opacity: 1; transform: translateX(0); }
         }
-
+        @keyframes formItemIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
         @keyframes alertSlide {
-            0% {
-                opacity: 0;
-                transform: translateY(-6px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            0% { opacity: 0; transform: translateY(-6px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
 
         .auth-shell {
             width: 100%;
-            max-width: 940px;
-            min-height: 570px;
+            max-width: 960px;
+            min-height: 590px;
             display: grid;
-            grid-template-columns: 1.05fr 1fr;
+            grid-template-columns: 1.02fr 1fr;
             border-radius: 1.35rem;
             overflow: hidden;
             background: var(--form-bg);
@@ -148,7 +131,6 @@
             justify-content: space-between;
             overflow: hidden;
         }
-
         .auth-brand-panel::before {
             content: '';
             position: absolute;
@@ -159,7 +141,6 @@
             background-size: 32px 32px;
             pointer-events: none;
         }
-
         .auth-brand-panel::after {
             content: '';
             position: absolute;
@@ -174,17 +155,8 @@
             will-change: transform, opacity;
         }
 
-        .brand-top, .brand-middle, .brand-bottom {
-            position: relative;
-            z-index: 1;
-        }
-
-        .brand-logo-row {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
+        .brand-top, .brand-middle, .brand-bottom { position: relative; z-index: 1; }
+        .brand-logo-row { display: inline-flex; align-items: center; gap: 0.75rem; }
         .brand-mark {
             width: 42px;
             height: 42px;
@@ -194,39 +166,13 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.35rem;
             color: #2dd4bf;
         }
+        .brand-name { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; color: #ffffff; }
+        .brand-headline { font-size: 1.65rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.025em; margin-bottom: 0.85rem; color: #ffffff; }
+        .brand-desc { font-size: 0.86rem; line-height: 1.55; color: #94a3b8; margin-bottom: 1.75rem; }
 
-        .brand-name {
-            font-size: 1.15rem;
-            font-weight: 700;
-            letter-spacing: -0.01em;
-            color: #ffffff;
-        }
-
-        .brand-headline {
-            font-size: 1.65rem;
-            font-weight: 800;
-            line-height: 1.25;
-            letter-spacing: -0.025em;
-            margin-bottom: 0.85rem;
-            color: #ffffff;
-        }
-
-        .brand-desc {
-            font-size: 0.86rem;
-            line-height: 1.55;
-            color: #94a3b8;
-            margin-bottom: 1.75rem;
-        }
-
-        .spec-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.7rem;
-        }
-
+        .spec-list { display: flex; flex-direction: column; gap: 0.7rem; }
         .spec-item {
             display: flex;
             align-items: center;
@@ -240,40 +186,22 @@
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, border-color 0.28s ease;
             animation: specSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-
         .spec-item:nth-child(1) { animation-delay: 0.16s; }
         .spec-item:nth-child(2) { animation-delay: 0.26s; }
         .spec-item:nth-child(3) { animation-delay: 0.36s; }
-
-        .spec-item:hover {
-            transform: translateX(4px);
-            background: rgba(45, 212, 191, 0.08);
-            border-color: rgba(45, 212, 191, 0.28);
-        }
-
-        .spec-item i {
-            color: #2dd4bf;
-            font-size: 1.05rem;
-            flex-shrink: 0;
-        }
+        .spec-item:hover { transform: translateX(4px); background: rgba(45, 212, 191, 0.08); border-color: rgba(45, 212, 191, 0.28); }
+        .spec-icon { color: #2dd4bf; flex-shrink: 0; }
 
         .brand-bottom {
             display: flex;
             align-items: center;
             justify-content: space-between;
             font-size: 0.72rem;
-            color: #64748b;
+            color: #94a3b8;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
             padding-top: 1rem;
         }
-
-        .status-dot {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            color: #34d399;
-        }
-
+        .status-dot { display: inline-flex; align-items: center; gap: 0.4rem; color: #34d399; }
         .status-dot::before {
             content: '';
             width: 7px;
@@ -283,22 +211,23 @@
             box-shadow: 0 0 8px #10b981;
         }
 
-        /* Right Sign-In Panel */
+        /* Right Auth Panel */
         .auth-form-panel {
-            padding: 2.5rem 2.5rem;
+            padding: 2.35rem 2.45rem;
             display: flex;
             flex-direction: column;
             justify-content: center;
             position: relative;
             background: var(--form-bg);
         }
-
-        .theme-corner-btn {
-            position: absolute;
-            top: 1.25rem;
-            right: 1.25rem;
+        #signin-panel > *, #signup-panel > *, #forgot-panel > * {
+            animation: formItemIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
+        #signin-panel > *:nth-child(2), #signup-panel > *:nth-child(2), #forgot-panel > *:nth-child(2) { animation-delay: 0.05s; }
+        #signin-panel > *:nth-child(3), #signup-panel > *:nth-child(3), #forgot-panel > *:nth-child(3) { animation-delay: 0.1s; }
+        #signin-panel > *:nth-child(4), #signup-panel > *:nth-child(4), #forgot-panel > *:nth-child(4) { animation-delay: 0.15s; }
 
+        .theme-corner-btn { position: absolute; top: 1.25rem; right: 1.25rem; }
         .theme-toggle-btn {
             width: 36px;
             height: 36px;
@@ -310,92 +239,80 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: color 0.2s ease, border-color 0.2s ease;
+            transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
         }
-        .theme-toggle-btn:hover {
-            color: var(--text-primary);
-            border-color: #0d9488;
-        }
+        .theme-toggle-btn:hover { color: var(--text-primary); border-color: #0d9488; transform: translateY(-1px); }
 
-        .form-heading {
-            font-size: 1.4rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 0.35rem;
-            color: var(--text-primary);
+        /* Mode Switcher Tabs */
+        .auth-tabs {
+            display: inline-flex;
+            gap: 0.35rem;
+            padding: 0.25rem;
+            border-radius: 0.65rem;
+            background: var(--input-surface);
+            border: 1px solid var(--form-border);
+            margin-bottom: 1.15rem;
         }
-
-        .form-subheading {
-            font-size: 0.83rem;
+        .auth-tab {
+            border: none;
+            background: transparent;
             color: var(--text-muted);
-            margin-bottom: 1.4rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.38rem 0.9rem;
+            border-radius: 0.45rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
+        .auth-tab.active {
+            background: #0d9488;
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(13, 148, 136, 0.3);
+        }
+
+        .form-heading { font-size: 1.38rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.3rem; color: var(--text-primary); }
+        .form-subheading { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.2rem; }
 
         .field-label {
-            font-size: 0.74rem;
+            font-size: 0.73rem;
             font-weight: 600;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            margin-bottom: 0.4rem;
+            margin-bottom: 0.38rem;
             display: block;
         }
 
-        .input-wrap {
-            position: relative;
-            margin-bottom: 1.05rem;
-        }
-
+        .input-wrap { position: relative; margin-bottom: 1rem; }
         .input-wrap .field-icon {
             position: absolute;
             left: 0.9rem;
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-muted);
-            font-size: 1.1rem;
             pointer-events: none;
             transition: color 0.2s ease;
+            display: inline-flex;
         }
-
-        @keyframes formItemIn {
-            0% {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        #signin-panel > *, #forgot-panel > * {
-            animation: formItemIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-        #signin-panel > *:nth-child(2), #forgot-panel > *:nth-child(2) { animation-delay: 0.05s; }
-        #signin-panel > *:nth-child(3), #forgot-panel > *:nth-child(3) { animation-delay: 0.1s; }
-        #signin-panel > *:nth-child(4), #forgot-panel > *:nth-child(4) { animation-delay: 0.15s; }
 
         .clean-input {
             width: 100%;
-            height: 45px;
-            padding: 0.6rem 2.65rem 0.6rem 2.65rem;
+            height: 44px;
+            padding: 0.55rem 2.65rem 0.55rem 2.65rem;
             background: var(--input-surface);
             border: 1px solid var(--input-stroke);
             border-radius: 0.65rem;
             color: var(--text-primary);
             font-size: 0.88rem;
-            transition: border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.28s ease;
+            transition: border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1);
         }
-
+        .clean-input::placeholder { color: var(--text-muted); opacity: 0.7; }
         .clean-input:focus {
             outline: none;
             border-color: #0d9488;
             box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
         }
-
-        .clean-input:focus + .field-icon {
-            color: #0d9488;
-        }
+        .clean-input:focus + .field-icon { color: #0d9488; }
 
         .pw-toggle {
             position: absolute;
@@ -416,14 +333,14 @@
         .btn-auth {
             position: relative;
             overflow: hidden;
-            height: 46px;
+            height: 45px;
             width: 100%;
             border-radius: 0.65rem;
             background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
             border: none;
             color: #ffffff;
             font-weight: 600;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -432,7 +349,6 @@
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.2s ease;
             box-shadow: 0 4px 14px rgba(13, 148, 136, 0.32);
         }
-
         .btn-auth::after {
             content: '';
             position: absolute;
@@ -445,15 +361,8 @@
             transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
             pointer-events: none;
         }
-
         .btn-auth:hover:not(:disabled)::after { left: 140%; }
-
-        .btn-auth:hover:not(:disabled) {
-            filter: brightness(1.06);
-            transform: translateY(-1.5px);
-            box-shadow: 0 10px 24px rgba(13, 148, 136, 0.42);
-        }
-
+        .btn-auth:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1.5px); box-shadow: 0 10px 24px rgba(13, 148, 136, 0.42); }
         .btn-auth:active:not(:disabled) { transform: translateY(0) scale(0.99); }
         .btn-auth:disabled { opacity: 0.75; cursor: not-allowed; }
 
@@ -467,15 +376,10 @@
             cursor: pointer;
             text-decoration: none;
         }
+        html.dark .helper-link { color: #2dd4bf; }
         .helper-link:hover { text-decoration: underline; }
 
-        .sso-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.65rem;
-            margin-top: 1rem;
-        }
-
+        .sso-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 0.95rem; }
         .btn-sso {
             height: 38px;
             border-radius: 0.6rem;
@@ -491,30 +395,26 @@
             cursor: pointer;
             transition: border-color 0.2s ease, transform 0.2s ease;
         }
-        .btn-sso:hover {
-            border-color: #0d9488;
-            transform: translateY(-1px);
-        }
+        .btn-sso:hover { border-color: #0d9488; transform: translateY(-1px); }
 
-        .enc-char {
-            color: var(--enc-cipher);
-            text-shadow: 0 0 8px var(--enc-glow);
-        }
-        .auth-brand-panel .enc-char {
-            color: #2dd4bf;
-            text-shadow: 0 0 10px rgba(45, 212, 191, 0.35);
-        }
-
-        #login-alert:not(.d-none) {
+        /* Theme-Matched Alert Banners */
+        .edge-alert {
+            padding: 0.6rem 0.85rem;
+            border-radius: 0.65rem;
+            font-size: 0.78rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
             animation: alertSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
+        .edge-alert.info { background: rgba(13, 148, 136, 0.12); border-color: rgba(45, 212, 191, 0.3); color: var(--text-primary); }
+        .edge-alert.success { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.38); color: #10b981; }
+        .edge-alert.error { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.38); color: #f43f5e; }
+
+        .enc-char { color: var(--enc-cipher); text-shadow: 0 0 8px var(--enc-glow); }
+        .auth-brand-panel .enc-char { color: #2dd4bf; text-shadow: 0 0 10px rgba(45, 212, 191, 0.35); }
 
         @media (max-width: 820px) {
-            .auth-shell {
-                grid-template-columns: 1fr;
-                max-width: 440px;
-                min-height: auto;
-            }
+            .auth-shell { grid-template-columns: 1fr; max-width: 440px; min-height: auto; }
             .auth-brand-panel { padding: 1.75rem 1.75rem 1.5rem; }
             .spec-list, .brand-bottom { display: none; }
             .brand-desc { margin-bottom: 0; }
@@ -529,7 +429,7 @@
             <div class="brand-top">
                 <div class="brand-logo-row">
                     <div class="brand-mark" aria-label="SecureFed Edge Logo">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                             <path d="M12 2.5L4.5 5.8V11.6C4.5 16.5 7.7 20.9 12 22.2C16.3 20.9 19.5 16.5 19.5 11.6V5.8L12 2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="rgba(45, 212, 191, 0.14)"/>
                             <circle cx="12" cy="11.5" r="2.1" fill="currentColor"/>
                             <path d="M12 7.5V9.4M12 13.6V15.5M8.5 11.5H9.9M14.1 11.5H15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -549,15 +449,15 @@
 
                 <div class="spec-list font-mono">
                     <div class="spec-item">
-                        <i class="iconsax" icon-name="lock-1"></i>
+                        <svg class="spec-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         <span class="enc-text" data-enc-text="DP-SGD Protection · Clip C=1.0, σ=1.1" data-enc-delay="340" data-enc-speed="18">DP-SGD Protection · Clip C=1.0, σ=1.1</span>
                     </div>
                     <div class="spec-item">
-                        <i class="iconsax" icon-name="shield-tick"></i>
+                        <svg class="spec-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                         <span class="enc-text" data-enc-text="Local Inference · 78-Feature Schema" data-enc-delay="440" data-enc-speed="18">Local Inference · 78-Feature Schema</span>
                     </div>
                     <div class="spec-item">
-                        <i class="iconsax" icon-name="refresh-2"></i>
+                        <svg class="spec-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                         <span class="enc-text" data-enc-text="HQ Sync · {{ state.hq_url or 'http://localhost:8000' }}" data-enc-delay="540" data-enc-speed="18">HQ Sync · {{ state.hq_url or 'http://localhost:8000' }}</span>
                     </div>
                 </div>
@@ -569,59 +469,56 @@
             </div>
         </aside>
 
-        <!-- Right Sign-In Form -->
+        <!-- Right Auth Panel -->
         <main class="auth-form-panel">
             <div class="theme-corner-btn">
                 <button type="button" class="theme-toggle-btn" onclick="toggleEdgeTheme()" title="Toggle Theme" aria-label="Toggle Theme">
-                    <i id="edge-theme-icon" class="iconsax" icon-name="moon"></i>
+                    <svg id="edge-moon-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg id="edge-sun-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
                 </button>
             </div>
 
+            <!-- Mode Tabs (Sign In / Create Account) -->
+            <div id="auth-tabs-bar" class="auth-tabs font-mono">
+                <button type="button" id="tab-signin" class="auth-tab active" onclick="switchAuthTab('signin')">Sign In</button>
+                <button type="button" id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Create Account</button>
+            </div>
+
+            <!-- SIGN IN PANEL -->
             <div id="signin-panel">
                 <div>
                     <h2 class="form-heading enc-text" data-enc-text="Edge Operator Sign In" data-enc-delay="120" data-enc-speed="24">Edge Operator Sign In</h2>
-                    <p class="form-subheading enc-text" data-enc-text="Authenticate to access local inference, DP training, and HQ sync." data-enc-delay="260" data-enc-speed="16">
-                        Authenticate to access local inference, DP training, and HQ sync.
+                    <p class="form-subheading enc-text" data-enc-text="Sign in with your account email or Edge node token." data-enc-delay="260" data-enc-speed="16">
+                        Sign in with your account email or Edge node token.
                     </p>
                 </div>
 
-                <div id="login-alert" class="alert d-none py-2 px-3 small rounded-3 mb-3 font-mono" role="alert"></div>
+                <div id="login-alert" class="edge-alert d-none font-mono" role="alert"></div>
 
                 <form id="login-form" onsubmit="handleOperatorLogin(event)" autocomplete="off">
                     <div>
-                        <label for="login-username" class="field-label font-mono">Operator ID / Email</label>
+                        <label for="login-username" class="field-label font-mono">Email or Operator ID</label>
                         <div class="input-wrap">
-                            <input
-                                type="text"
-                                id="login-username"
-                                class="clean-input font-mono"
-                                placeholder="client_node_01"
-                                required
-                                autofocus
-                                value="{{ state.client_id or 'client_node_01' }}"
-                            >
-                            <i class="iconsax field-icon" icon-name="security-user"></i>
+                            <input type="text" id="login-username" class="clean-input font-mono" placeholder="operator@email.com or client_node_01" required autofocus value="{{ state.client_id or 'client_node_01' }}">
+                            <span class="field-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </span>
                         </div>
                     </div>
 
                     <div>
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="login-admin-key" class="field-label font-mono mb-0">Admin Secret Token</label>
-                            <button type="button" class="helper-link font-mono" onclick="fillDemoEdgeCredentials()">
-                                Auto-fill token
-                            </button>
+                            <label for="login-admin-key" class="field-label font-mono mb-0">Password / Secret Token</label>
+                            <button type="button" class="helper-link font-mono" onclick="fillDemoEdgeCredentials()">Auto-fill demo</button>
                         </div>
                         <div class="input-wrap">
-                            <input
-                                type="password"
-                                id="login-admin-key"
-                                class="clean-input font-mono"
-                                placeholder="Enter Edge admin token"
-                                required
-                            >
-                            <i class="iconsax field-icon" icon-name="key-square"></i>
-                            <button type="button" class="pw-toggle" onclick="togglePasswordVisibility()" title="Show/Hide Token" aria-label="Toggle token visibility">
-                                <i id="password-toggle-icon" class="iconsax" icon-name="eye"></i>
+                            <input type="password" id="login-admin-key" class="clean-input font-mono" placeholder="Enter password or Edge token" required>
+                            <span class="field-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                            </span>
+                            <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('login-admin-key', 'eye-open-1', 'eye-closed-1')" title="Show/Hide Password">
+                                <svg id="eye-open-1" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg id="eye-closed-1" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                             </button>
                         </div>
                     </div>
@@ -629,17 +526,13 @@
                     <div class="d-flex justify-content-between align-items-center mb-4 small">
                         <div class="form-check mb-0">
                             <input class="form-check-input" type="checkbox" id="login-remember" checked>
-                            <label class="form-check-label text-muted" for="login-remember" style="font-size: 0.8rem;">
-                                Keep Edge session active
-                            </label>
+                            <label class="form-check-label" for="login-remember" style="font-size: 0.8rem;">Keep Edge session active</label>
                         </div>
-                        <button type="button" class="helper-link font-mono" onclick="toggleForgotPanel(true)">
-                            Forgot password?
-                        </button>
+                        <button type="button" class="helper-link font-mono" onclick="toggleForgotPanel(true)">Forgot password?</button>
                     </div>
 
                     <button type="submit" id="login-submit-btn" class="btn-auth">
-                        <i class="iconsax" icon-name="unlock" id="btn-icon"></i>
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
                         <span id="login-btn-text" class="enc-text" data-enc-text="Unlock Edge Dashboard" data-enc-delay="380" data-enc-speed="22">Unlock Edge Dashboard</span>
                     </button>
                 </form>
@@ -663,29 +556,73 @@
                 </div>
             </div>
 
-            <!-- Forgot Password Recovery Panel -->
+            <!-- CREATE ACCOUNT (SIGN UP) PANEL -->
+            <div id="signup-panel" class="d-none">
+                <div>
+                    <h2 id="signup-heading" class="form-heading">Create Edge Account</h2>
+                    <p class="form-subheading">Register a new operator account via Firebase Authentication.</p>
+                </div>
+
+                <div id="signup-alert" class="edge-alert d-none font-mono" role="alert"></div>
+
+                <form id="signup-form" onsubmit="handleOperatorSignUp(event)" autocomplete="off">
+                    <div>
+                        <label for="signup-name" class="field-label font-mono">Full Name</label>
+                        <div class="input-wrap">
+                            <input type="text" id="signup-name" class="clean-input font-mono" placeholder="e.g. Jehad Hasan" required>
+                            <span class="field-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="signup-email" class="field-label font-mono">Email Address</label>
+                        <div class="input-wrap">
+                            <input type="email" id="signup-email" class="clean-input font-mono" placeholder="operator@email.com" required>
+                            <span class="field-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="signup-password" class="field-label font-mono">Password (min 6 chars)</label>
+                        <div class="input-wrap">
+                            <input type="password" id="signup-password" class="clean-input font-mono" placeholder="Create strong password" minlength="6" required>
+                            <span class="field-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </span>
+                            <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('signup-password', 'eye-open-2', 'eye-closed-2')" title="Show/Hide Password">
+                                <svg id="eye-open-2" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg id="eye-closed-2" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="signup-submit-btn" class="btn-auth">
+                        <span id="signup-btn-text">Create Account &amp; Sign In</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- FORGOT PASSWORD RECOVERY PANEL -->
             <div id="forgot-panel" class="d-none">
                 <div>
                     <h2 id="forgot-heading" class="form-heading">Recover Edge Access</h2>
-                    <p class="form-subheading">
-                        Enter your registered operator email to send a Firebase reset link or retrieve your Edge node recovery hint.
-                    </p>
+                    <p class="form-subheading">Enter your operator email to send a Firebase reset link or retrieve your Edge node recovery hint.</p>
                 </div>
 
-                <div id="forgot-alert" class="alert d-none py-2 px-3 small rounded-3 mb-3 font-mono" role="alert"></div>
+                <div id="forgot-alert" class="edge-alert d-none font-mono" role="alert"></div>
 
                 <form id="forgot-form" onsubmit="handleForgotPassword(event)" autocomplete="off">
                     <div>
                         <label for="forgot-email" class="field-label font-mono">Operator Email</label>
                         <div class="input-wrap">
-                            <input
-                                type="email"
-                                id="forgot-email"
-                                class="clean-input font-mono"
-                                placeholder="operator@securefed.internal"
-                                required
-                            >
-                            <i class="iconsax field-icon" icon-name="sms"></i>
+                            <input type="email" id="forgot-email" class="clean-input font-mono" placeholder="operator@securefed.internal" required>
+                            <span class="field-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            </span>
                         </div>
                     </div>
 
@@ -777,9 +714,7 @@
         }
 
         function initEncryptedTexts() {
-            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                return;
-            }
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             document.querySelectorAll('.enc-text').forEach((el) => {
                 const text = el.dataset.encText || el.textContent.trim();
                 const delay = parseInt(el.dataset.encDelay || '0', 10);
@@ -805,13 +740,14 @@
         }
 
         /* ==============================================================
-           Theme & Form Handlers
+           Theme, Tabs, Alerts & Password Toggles
            ============================================================== */
         function syncThemeIcon() {
-            const icon = document.getElementById('edge-theme-icon');
-            if (!icon) return;
             const isDark = document.documentElement.classList.contains('dark');
-            icon.setAttribute('icon-name', isDark ? 'sun-1' : 'moon');
+            const moon = document.getElementById('edge-moon-svg');
+            const sun = document.getElementById('edge-sun-svg');
+            if (moon) moon.style.display = isDark ? 'none' : 'block';
+            if (sun) sun.style.display = isDark ? 'block' : 'none';
         }
 
         function toggleEdgeTheme() {
@@ -820,32 +756,69 @@
             syncThemeIcon();
         }
 
-        function togglePasswordVisibility() {
-            const input = document.getElementById('login-admin-key');
-            const icon = document.getElementById('password-toggle-icon');
+        function togglePasswordVisibility(inputId, openId, closedId) {
+            const input = document.getElementById(inputId);
+            const openSvg = document.getElementById(openId);
+            const closedSvg = document.getElementById(closedId);
+            if (!input) return;
             if (input.type === 'password') {
                 input.type = 'text';
-                icon.setAttribute('icon-name', 'eye-slash');
+                if (openSvg) openSvg.style.display = 'none';
+                if (closedSvg) closedSvg.style.display = 'block';
             } else {
                 input.type = 'password';
-                icon.setAttribute('icon-name', 'eye');
+                if (openSvg) openSvg.style.display = 'block';
+                if (closedSvg) closedSvg.style.display = 'none';
             }
         }
 
-        function showAlert(type, message) {
-            const alertBox = document.getElementById('login-alert');
-            const cls = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-danger' : 'alert-info';
-            alertBox.className = `alert ${cls} py-2 px-3 small rounded-3 mb-3 font-mono`;
+        function switchAuthTab(mode) {
+            const signinPanel = document.getElementById('signin-panel');
+            const signupPanel = document.getElementById('signup-panel');
+            const forgotPanel = document.getElementById('forgot-panel');
+            const tabIn = document.getElementById('tab-signin');
+            const tabUp = document.getElementById('tab-signup');
+            document.getElementById('auth-tabs-bar').classList.remove('d-none');
+            forgotPanel.classList.add('d-none');
+
+            if (mode === 'signup') {
+                signinPanel.classList.add('d-none');
+                signupPanel.classList.remove('d-none');
+                tabIn.classList.remove('active');
+                tabUp.classList.add('active');
+                animateEncryptedText(document.getElementById('signup-heading'), 'Create Edge Account', 520);
+                document.getElementById('signup-name').focus();
+            } else {
+                signupPanel.classList.add('d-none');
+                signinPanel.classList.remove('d-none');
+                tabUp.classList.remove('active');
+                tabIn.classList.add('active');
+                document.getElementById('login-username').focus();
+            }
+        }
+
+        function showAlertBox(boxId, type, message) {
+            const alertBox = document.getElementById(boxId);
+            if (!alertBox) return;
+            alertBox.className = `edge-alert ${type} font-mono`;
             alertBox.classList.remove('d-none');
             animateEncryptedText(alertBox, message, 420);
         }
 
+        function showAlert(type, message) {
+            showAlertBox('login-alert', type, message);
+        }
+
         function fillDemoEdgeCredentials() {
+            switchAuthTab('signin');
             document.getElementById('login-username').value = "{{ state.client_id or 'client_node_01' }}";
             document.getElementById('login-admin-key').value = 'securefed-admin-token-2026';
             showAlert('info', 'Demo username & Edge admin token loaded.');
         }
 
+        /* ==============================================================
+           Sign In (Email/Password via Firebase OR Edge Admin Token)
+           ============================================================== */
         async function handleOperatorLogin(event) {
             event.preventDefault();
             const username = document.getElementById('login-username').value.trim();
@@ -853,18 +826,56 @@
             const remember = document.getElementById('login-remember').checked;
             const btn = document.getElementById('login-submit-btn');
             const btnText = document.getElementById('login-btn-text');
-            const btnIcon = document.getElementById('btn-icon');
 
             if (!username || !adminKey) {
-                showAlert('error', 'Please enter both Operator ID and Admin Secret Token.');
+                showAlert('error', 'Please enter both Email/ID and Password/Token.');
                 return;
             }
 
             btn.disabled = true;
-            btnIcon.setAttribute('icon-name', 'refresh-2');
-            animateEncryptedText(btnText, 'Verifying Edge Token...', 450);
+            animateEncryptedText(btnText, 'Verifying Credentials...', 450);
 
             try {
+                // 1. If user entered an email address + password (not the Edge master token), sign in via Firebase Auth
+                if (username.includes('@') && adminKey !== 'securefed-admin-token-2026' && typeof firebase !== 'undefined' && firebase.auth) {
+                    try {
+                        const cred = await firebase.auth().signInWithEmailAndPassword(username, adminKey);
+                        const user = cred.user;
+                        const syncRes = await fetch('/api/client/firebase-login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                uid: user.uid,
+                                email: user.email || username,
+                                display_name: user.displayName || username.split('@')[0],
+                                auth_provider: 'firebase_email'
+                            })
+                        });
+                        const syncData = await syncRes.json();
+                        if (syncRes.ok && syncData.status === 'success') {
+                            showAlert('success', `Welcome back, ${syncData.username}! Launching Dashboard...`);
+                            sessionStorage.setItem('securefed_admin_key', syncData.admin_key || 'securefed-admin-token-2026');
+                            sessionStorage.setItem('securefed_operator_user', syncData.username);
+                            if (remember) {
+                                localStorage.setItem('securefed_saved_operator', syncData.username);
+                                localStorage.setItem('securefed_saved_admin_key', syncData.admin_key || 'securefed-admin-token-2026');
+                            }
+                            setTimeout(() => { window.location.href = '/'; }, 600);
+                            return;
+                        }
+                    } catch (fbErr) {
+                        if (fbErr.code === 'auth/operation-not-allowed') {
+                            showAlert('error', 'Email/Password sign-in is not enabled in Firebase Console (Sign-in method).');
+                        } else if (fbErr.code === 'auth/invalid-credential' || fbErr.code === 'auth/wrong-password' || fbErr.code === 'auth/user-not-found') {
+                            showAlert('error', 'Invalid email or password. Try again or Create Account.');
+                        } else {
+                            showAlert('error', 'Firebase Sign-In error: ' + fbErr.message);
+                        }
+                        return;
+                    }
+                }
+
+                // 2. Local Edge Admin Secret Token Sign In
                 const res = await fetch('/api/client/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -885,9 +896,7 @@
                         localStorage.setItem('securefed_saved_operator', data.username || username);
                         localStorage.setItem('securefed_saved_admin_key', data.admin_key || adminKey);
                     }
-                    setTimeout(() => {
-                        window.location.href = '/';
-                    }, 600);
+                    setTimeout(() => { window.location.href = '/'; }, 600);
                 } else {
                     showAlert('error', data.detail || 'Access Denied: Invalid Admin Secret Token.');
                     document.getElementById('login-admin-key').value = '';
@@ -897,18 +906,84 @@
                 showAlert('error', 'Connection error: ' + err.message);
             } finally {
                 btn.disabled = false;
-                btnIcon.setAttribute('icon-name', 'unlock');
                 animateEncryptedText(btnText, 'Unlock Edge Dashboard', 450);
             }
         }
 
+        /* ==============================================================
+           Create Account (Sign Up via Firebase Email/Password)
+           ============================================================== */
+        async function handleOperatorSignUp(event) {
+            event.preventDefault();
+            const fullName = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+            const btn = document.getElementById('signup-submit-btn');
+            const btnText = document.getElementById('signup-btn-text');
+
+            if (!fullName || !email || password.length < 6) {
+                showAlertBox('signup-alert', 'error', 'Enter name, valid email, and password (6+ chars).');
+                return;
+            }
+
+            if (typeof firebase === 'undefined' || !firebase.auth) {
+                showAlertBox('signup-alert', 'error', 'Firebase SDK unavailable. Check internet connection.');
+                return;
+            }
+
+            btn.disabled = true;
+            animateEncryptedText(btnText, 'Creating Account...', 450);
+
+            try {
+                const cred = await firebase.auth().createUserWithEmailAndPassword(email, password);
+                const user = cred.user;
+                if (user) {
+                    try { await user.updateProfile({ displayName: fullName }); } catch (_) {}
+                    const syncRes = await fetch('/api/client/firebase-login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            uid: user.uid,
+                            email: user.email || email,
+                            display_name: fullName,
+                            auth_provider: 'firebase_email'
+                        })
+                    });
+                    const syncData = await syncRes.json();
+                    if (syncRes.ok && syncData.status === 'success') {
+                        showAlertBox('signup-alert', 'success', `Account created for ${fullName}! Redirecting...`);
+                        sessionStorage.setItem('securefed_admin_key', syncData.admin_key || 'securefed-admin-token-2026');
+                        sessionStorage.setItem('securefed_operator_user', syncData.username);
+                        localStorage.setItem('securefed_saved_operator', syncData.username);
+                        localStorage.setItem('securefed_saved_admin_key', syncData.admin_key || 'securefed-admin-token-2026');
+                        setTimeout(() => { window.location.href = '/'; }, 650);
+                        return;
+                    }
+                }
+                showAlertBox('signup-alert', 'error', 'Could not sync new account with Edge node.');
+            } catch (fbErr) {
+                if (fbErr.code === 'auth/email-already-in-use') {
+                    showAlertBox('signup-alert', 'error', 'Email already registered. Switch to Sign In tab.');
+                } else if (fbErr.code === 'auth/operation-not-allowed') {
+                    showAlertBox('signup-alert', 'error', 'Enable Email/Password in Firebase Console → Authentication → Sign-in method.');
+                } else {
+                    showAlertBox('signup-alert', 'error', fbErr.message || 'Sign-up failed.');
+                }
+            } finally {
+                btn.disabled = false;
+                animateEncryptedText(btnText, 'Create Account & Sign In', 450);
+            }
+        }
+
+        /* ==============================================================
+           Google & GitHub SSO
+           ============================================================== */
         async function loginWithSSO(provider) {
             const label = provider === 'google' ? 'Google' : 'GitHub';
             const ssoBtn = document.getElementById(`btn-sso-${provider}`);
             if (ssoBtn) ssoBtn.disabled = true;
 
             try {
-                // 1. Check if official OAuth2 credentials are configured in .env
                 try {
                     const oauthRes = await fetch('/api/client/auth/oauth-status');
                     if (oauthRes.ok) {
@@ -919,11 +994,8 @@
                             return;
                         }
                     }
-                } catch (e) {
-                    console.warn('OAuth status check notice:', e);
-                }
+                } catch (e) {}
 
-                // 2. Authenticate with real Firebase Auth popup (Google / GitHub)
                 if (typeof firebase !== 'undefined' && firebase.auth) {
                     try {
                         let authProvider;
@@ -964,25 +1036,23 @@
                             return;
                         }
                     } catch (fbErr) {
-                        console.warn('Firebase SSO error:', fbErr);
                         if (fbErr.code === 'auth/popup-closed-by-user' || fbErr.code === 'auth/cancelled-popup-request') {
                             showAlert('info', `${label} sign-in popup was closed.`);
                         } else if (fbErr.code === 'auth/popup-blocked') {
-                            showAlert('error', `Browser blocked the ${label} popup. Please allow popups for this site.`);
+                            showAlert('error', `Browser blocked the ${label} popup. Allow popups for this site.`);
                         } else if (fbErr.code === 'auth/unauthorized-domain') {
                             showAlert('error', `Domain "${window.location.hostname}" is not authorized in Firebase Console.`);
                         } else if (fbErr.code === 'auth/account-exists-with-different-credential') {
-                            showAlert('error', `Email already linked to another sign-in method (e.g. Google). Sign in with that method or enable multiple accounts per email in Firebase.`);
+                            showAlert('error', 'Email already linked to Google/another method. Enable "Link accounts that use the same email" in Firebase.');
                         } else if (fbErr.code === 'auth/operation-not-allowed' || fbErr.code === 'auth/configuration-not-found') {
-                            showAlert('error', `${label} Auth is not enabled in Firebase Console (Sign-in method) and ${provider.toUpperCase()}_CLIENT_ID is not set in .env.`);
+                            showAlert('error', `${label} Auth is not enabled in Firebase Console (Sign-in method).`);
                         } else {
                             showAlert('error', `${label} Auth error: ${fbErr.message}`);
                         }
                         return;
                     }
                 }
-
-                showAlert('error', `${label} SSO is unavailable (Firebase SDK not loaded and ${provider.toUpperCase()}_CLIENT_ID is not set in .env).`);
+                showAlert('error', `${label} SSO is unavailable.`);
             } catch (err) {
                 showAlert('error', `SSO error: ${err.message}`);
             } finally {
@@ -990,33 +1060,30 @@
             }
         }
 
+        /* ==============================================================
+           Forgot Password Recovery
+           ============================================================== */
         let _recoveredToken = '';
 
         function toggleForgotPanel(show) {
             const signinPanel = document.getElementById('signin-panel');
+            const signupPanel = document.getElementById('signup-panel');
             const forgotPanel = document.getElementById('forgot-panel');
+            const tabsBar = document.getElementById('auth-tabs-bar');
             if (show) {
+                tabsBar.classList.add('d-none');
                 signinPanel.classList.add('d-none');
+                signupPanel.classList.add('d-none');
                 forgotPanel.classList.remove('d-none');
-                const heading = document.getElementById('forgot-heading');
-                animateEncryptedText(heading, 'Recover Edge Access', 520);
+                animateEncryptedText(document.getElementById('forgot-heading'), 'Recover Edge Access', 520);
                 const userVal = document.getElementById('login-username').value.trim();
-                if (userVal.includes('@')) {
-                    document.getElementById('forgot-email').value = userVal;
-                }
+                if (userVal.includes('@')) document.getElementById('forgot-email').value = userVal;
                 document.getElementById('forgot-email').focus();
             } else {
                 forgotPanel.classList.add('d-none');
-                signinPanel.classList.remove('d-none');
+                tabsBar.classList.remove('d-none');
+                switchAuthTab('signin');
             }
-        }
-
-        function showForgotAlert(type, message) {
-            const box = document.getElementById('forgot-alert');
-            const cls = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-danger' : 'alert-info';
-            box.className = `alert ${cls} py-2 px-3 small rounded-3 mb-3 font-mono`;
-            box.classList.remove('d-none');
-            animateEncryptedText(box, message, 420);
         }
 
         async function handleForgotPassword(event) {
@@ -1027,7 +1094,7 @@
             const recoveryBox = document.getElementById('forgot-recovery-box');
 
             if (!email || !email.includes('@')) {
-                showForgotAlert('error', 'Please enter a valid email address.');
+                showAlertBox('forgot-alert', 'error', 'Please enter a valid email address.');
                 return;
             }
 
@@ -1040,9 +1107,7 @@
                 try {
                     await firebase.auth().sendPasswordResetEmail(email);
                     firebaseSent = true;
-                } catch (fbErr) {
-                    console.warn('Firebase password reset notice:', fbErr);
-                }
+                } catch (_) {}
             }
 
             try {
@@ -1052,21 +1117,20 @@
                     body: JSON.stringify({ email: email })
                 });
                 const data = await res.json();
-
                 if (res.ok && data.status === 'success') {
                     const msg = firebaseSent
                         ? `Password reset email sent to ${email} + Edge recovery ready.`
                         : (data.message || `Recovery instructions prepared for ${email}.`);
-                    showForgotAlert('success', msg);
+                    showAlertBox('forgot-alert', 'success', msg);
                     document.getElementById('recovery-hint-val').textContent = data.recovery_key_hint || '****';
                     document.getElementById('recovery-detail-val').textContent = data.detail || '';
                     _recoveredToken = data.default_token || '';
                     recoveryBox.classList.remove('d-none');
                 } else {
-                    showForgotAlert('error', data.detail || 'Could not prepare recovery instructions.');
+                    showAlertBox('forgot-alert', 'error', data.detail || 'Could not prepare recovery instructions.');
                 }
             } catch (err) {
-                showForgotAlert('error', 'Connection error: ' + err.message);
+                showAlertBox('forgot-alert', 'error', 'Connection error: ' + err.message);
             } finally {
                 btn.disabled = false;
                 animateEncryptedText(btnText, 'Send Recovery Instructions', 420);
@@ -1074,10 +1138,8 @@
         }
 
         function applyRecoveredToken() {
-            if (_recoveredToken) {
-                document.getElementById('login-admin-key').value = _recoveredToken;
-            }
             toggleForgotPanel(false);
+            if (_recoveredToken) document.getElementById('login-admin-key').value = _recoveredToken;
             showAlert('info', 'Recovered Edge token applied. Click "Unlock Edge Dashboard" to sign in.');
         }
 
