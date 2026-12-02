@@ -9,13 +9,17 @@ __pycache__/
 
 # Databases, Logs & Experiment Tracking
 *.db
+!database/securefed_nids.db
 *.sqlite
 *.sqlite3
 mlruns/
 *.log
 
 # Large Datasets & Model Artifacts
-hq_store/
+hq_store/*
+!hq_store/training_logs/
+!hq_store/training_logs/**
+!hq_store/training_logs/*.log
 data/*.csv
 data/noniid_clients/
 data/*.parquet
