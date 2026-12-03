@@ -183,7 +183,7 @@
   "operator_org": "SecureFed-NIDS",
   "operator_notes": "",
   "operator_authenticated": true,
-  "operator_authenticated_at": "2026-12-02T15:53:42+00:00",
+  "operator_authenticated_at": "2026-12-02T16:37:38+00:00",
   "auth_provider": "credentials",
   "auto_push": true,
   "status": "Connected to HQ (awaiting push)",
