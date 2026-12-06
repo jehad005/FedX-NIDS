@@ -276,6 +276,10 @@ class EnsembleTrainer:
         self.ensemble.eval()
         device = next(self.ensemble.parameters()).device
         X_tensor = torch.as_tensor(X, dtype=torch.float32, device=device)
+        # Warm-up pass to avoid cold-start allocation/CUDA jitter in latency measurement
+        if len(X_tensor) > 0:
+            with torch.no_grad():
+                _ = self.ensemble(X_tensor[:min(256, len(X_tensor))])
         if device.type == "cuda":
             torch.cuda.synchronize(device)
         started = time.perf_counter()

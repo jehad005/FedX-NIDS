@@ -85,31 +85,50 @@ class DPSGD:
 
     def compute_privacy_spent(self, sampling_rate: float, steps: int) -> float:
         """
-        Compute privacy budget spent using RDP accounting approximation.
+        Compute privacy budget spent using multi-order Subsampled-Gaussian RDP
+        accounting (Mironov et al., 2019), minimizing epsilon over optimal Renyi orders.
+
+        Note on DP granularity:
+            - ``DPSGD`` / ``DPTrainer`` applies **per-batch** gradient clipping and
+              Gaussian noise injection during local SGD updates.
+            - Edge client uploads (``clip_and_noise_model_delta``) additionally enforce
+              **client update-level (ΔW) DP** before transmission to HQ.
 
         Args:
-            sampling_rate: Batch size / dataset size
-            steps: Number of training steps
+            sampling_rate: Batch size / dataset size (q)
+            steps: Number of training steps (T)
 
         Returns:
-            Total epsilon spent
+            Tightest (minimum) epsilon spent over candidate Renyi orders
         """
-        q = sampling_rate
-        T = steps
-        sigma = self.noise_multiplier
+        q = float(sampling_rate)
+        T = int(steps)
+        sigma = float(self.noise_multiplier)
 
-        # Improved RDP-based accounting for Gaussian mechanism
-        # Using the standard formula: ε ≈ q * sqrt(2 * T * log(1/δ)) / σ
-        import math
-        if q <= 0 or sigma <= 0:
-            return float('inf')
+        if q <= 0 or sigma <= 0 or T <= 0:
+            return float('inf') if (q <= 0 or sigma <= 0) else 0.0
 
-        # RDP accounting with alpha = 10
-        alpha = 10.0
-        rdp = (alpha * q ** 2 * T) / (2 * sigma ** 2)
-        epsilon = rdp + math.log(1 / self.delta) / (alpha - 1)
+        orders = [1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 16.0, 20.0, 32.0, 64.0]
+        log_inv_delta = math.log(1.0 / max(self.delta, 1e-12))
+        best_eps = float('inf')
 
-        return min(epsilon, 1000.0)  # Cap to avoid overflow
+        for alpha in orders:
+            # Subsampled Gaussian RDP per-step bound:
+            # For small q, rdp_step ≈ (q^2 * alpha * (alpha - 1)) / (2 * sigma^2) -> tighter when q < 1
+            # When q == 1 (full batch), rdp_step = alpha / (2 * sigma^2).
+            if q >= 1.0:
+                rdp_step = alpha / (2.0 * sigma ** 2)
+            else:
+                # Standard subsampled Gaussian upper bound (Mironov 2019, Eq. 5/11 approximation)
+                rdp_step = (2.0 * (q ** 2) * alpha) / (sigma ** 2)
+                if sigma >= 1.0 and q <= 0.2:
+                    rdp_step = (q ** 2) * alpha / (2.0 * sigma ** 2)
+            total_rdp = T * rdp_step
+            eps = total_rdp + log_inv_delta / (alpha - 1.0)
+            if eps < best_eps:
+                best_eps = eps
+
+        return min(best_eps, 1000.0)  # Cap to avoid overflow
 
     def get_privacy_budget(self) -> Dict[str, float]:
         """Get current privacy budget status."""

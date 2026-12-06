@@ -1303,6 +1303,10 @@ class Dashboard:
                 x_test_tensor = torch.as_tensor(
                     X_test, dtype=torch.float32, device=candidate_device
                 )
+                # Warm-up pass for consistent inference latency comparison
+                if len(x_test_tensor) > 0:
+                    with torch.no_grad():
+                        _ = candidate_model(x_test_tensor[:min(256, len(x_test_tensor))])
                 if candidate_device.type == "cuda":
                     torch.cuda.synchronize(candidate_device)
                 infer_started = __import__("time").perf_counter()

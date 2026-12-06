@@ -111,6 +111,13 @@ def load_and_preprocess_dataset(dataset_path, target_column=None):
     if cols_to_drop:
         df = df.drop(columns=cols_to_drop)
 
+    # Remove duplicate flow records BEFORE splitting to prevent train/val/test leakage
+    rows_before_dedup = len(df)
+    df = df.drop_duplicates().reset_index(drop=True)
+    removed_dups = rows_before_dedup - len(df)
+    if removed_dups > 0:
+        print(f"Deduplication      : Removed {removed_dups:,} duplicate rows (preventing train/test leakage)")
+
     y_raw = df[target_col].astype(str).str.strip()
     benign_keywords = set(DATASET_CONFIG.get("benign_label_keywords", DATASET_CONFIG.get("benign_classes", [])))
     benign_keywords.update(["benign", "normal", "safe", "clean", "good", "0", "false"])
