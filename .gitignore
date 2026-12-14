@@ -18,6 +18,8 @@ mlruns/
 # Large Datasets & Model Artifacts
 hq_store/training_uploads/
 data/*.csv
+data/**/*.csv
+data/CICIOT23/
 data/noniid_clients/
 data/*.parquet
 data/*.pq
