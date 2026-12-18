@@ -372,11 +372,19 @@ class ModelRegistry:
         with self._connect() as conn:
             if kind == "dl":
                 row = conn.execute(
-                    "SELECT version FROM model_versions WHERE version LIKE '1.%' ORDER BY id DESC LIMIT 1"
+                    "SELECT version FROM model_versions "
+                    "WHERE version LIKE '1.%' "
+                    "OR model_name = 'SecureFed-Global-Ensemble' "
+                    "OR architecture = 'EnsembleTop2' "
+                    "ORDER BY id DESC LIMIT 1"
                 ).fetchone()
             elif kind == "fl":
                 row = conn.execute(
-                    "SELECT version FROM model_versions WHERE version LIKE '2.%' ORDER BY id DESC LIMIT 1"
+                    "SELECT version FROM model_versions "
+                    "WHERE version LIKE '2.%' "
+                    "AND COALESCE(model_name, '') != 'SecureFed-Global-Ensemble' "
+                    "AND COALESCE(architecture, '') != 'EnsembleTop2' "
+                    "ORDER BY id DESC LIMIT 1"
                 ).fetchone()
             else:
                 row = conn.execute(
@@ -463,11 +471,19 @@ class ModelRegistry:
         with self._connect() as conn:
             if kind == "dl":
                 rows = conn.execute(
-                    "SELECT * FROM model_versions WHERE version LIKE '1.%' ORDER BY id DESC"
+                    "SELECT * FROM model_versions "
+                    "WHERE version LIKE '1.%' "
+                    "OR model_name = 'SecureFed-Global-Ensemble' "
+                    "OR architecture = 'EnsembleTop2' "
+                    "ORDER BY id DESC"
                 ).fetchall()
             elif kind == "fl":
                 rows = conn.execute(
-                    "SELECT * FROM model_versions WHERE version LIKE '2.%' ORDER BY id DESC"
+                    "SELECT * FROM model_versions "
+                    "WHERE version LIKE '2.%' "
+                    "AND COALESCE(model_name, '') != 'SecureFed-Global-Ensemble' "
+                    "AND COALESCE(architecture, '') != 'EnsembleTop2' "
+                    "ORDER BY id DESC"
                 ).fetchall()
             else:
                 rows = conn.execute(
@@ -781,6 +797,7 @@ class ModelRegistry:
         metadata.update(extra_metadata or {})
         record = self.publish(
             weights_src=weights_path,
+            version=self.next_dl_version(),
             metadata=metadata,
             notes=notes,
         )

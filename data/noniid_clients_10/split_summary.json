@@ -1,0 +1,313 @@
+{
+  "source_dataset": "data/RT_IOT2022.csv",
+  "target_column": "Attack_type",
+  "partition_method": "dirichlet",
+  "dirichlet_alpha": 0.3,
+  "num_clients": 10,
+  "seed": 42,
+  "total_rows": 123117,
+  "clients": [
+    {
+      "client_id": 1,
+      "file": "data/noniid_clients_10/client_1.csv",
+      "num_samples": 5710,
+      "class_counts": {
+        "DOS_SYN_Hping": 4681,
+        "ARP_poisioning": 352,
+        "Thing_Speak": 199,
+        "NMAP_UDP_SCAN": 135,
+        "MQTT_Publish": 100,
+        "NMAP_XMAS_TREE_SCAN": 87,
+        "NMAP_OS_DETECTION": 74,
+        "NMAP_TCP_scan": 52,
+        "DDOS_Slowloris": 24,
+        "Wipro_bulb": 3,
+        "Metasploit_Brute_Force_SSH": 2,
+        "NMAP_FIN_SCAN": 1
+      },
+      "class_ratios": {
+        "DOS_SYN_Hping": 0.8198,
+        "ARP_poisioning": 0.0616,
+        "Thing_Speak": 0.0349,
+        "NMAP_UDP_SCAN": 0.0236,
+        "MQTT_Publish": 0.0175,
+        "NMAP_XMAS_TREE_SCAN": 0.0152,
+        "NMAP_OS_DETECTION": 0.013,
+        "NMAP_TCP_scan": 0.0091,
+        "DDOS_Slowloris": 0.0042,
+        "Wipro_bulb": 0.0005,
+        "Metasploit_Brute_Force_SSH": 0.0004,
+        "NMAP_FIN_SCAN": 0.0002
+      }
+    },
+    {
+      "client_id": 2,
+      "file": "data/noniid_clients_10/client_2.csv",
+      "num_samples": 12776,
+      "class_counts": {
+        "DOS_SYN_Hping": 10237,
+        "ARP_poisioning": 797,
+        "Thing_Speak": 547,
+        "MQTT_Publish": 315,
+        "NMAP_UDP_SCAN": 276,
+        "NMAP_OS_DETECTION": 219,
+        "NMAP_XMAS_TREE_SCAN": 208,
+        "NMAP_TCP_scan": 101,
+        "DDOS_Slowloris": 50,
+        "Wipro_bulb": 20,
+        "Metasploit_Brute_Force_SSH": 4,
+        "NMAP_FIN_SCAN": 2
+      },
+      "class_ratios": {
+        "DOS_SYN_Hping": 0.8013,
+        "ARP_poisioning": 0.0624,
+        "Thing_Speak": 0.0428,
+        "MQTT_Publish": 0.0247,
+        "NMAP_UDP_SCAN": 0.0216,
+        "NMAP_OS_DETECTION": 0.0171,
+        "NMAP_XMAS_TREE_SCAN": 0.0163,
+        "NMAP_TCP_scan": 0.0079,
+        "DDOS_Slowloris": 0.0039,
+        "Wipro_bulb": 0.0016,
+        "Metasploit_Brute_Force_SSH": 0.0003,
+        "NMAP_FIN_SCAN": 0.0002
+      }
+    },
+    {
+      "client_id": 3,
+      "file": "data/noniid_clients_10/client_3.csv",
+      "num_samples": 2184,
+      "class_counts": {
+        "DOS_SYN_Hping": 1673,
+        "ARP_poisioning": 156,
+        "Thing_Speak": 114,
+        "MQTT_Publish": 65,
+        "NMAP_UDP_SCAN": 56,
+        "NMAP_XMAS_TREE_SCAN": 51,
+        "NMAP_OS_DETECTION": 31,
+        "NMAP_TCP_scan": 22,
+        "DDOS_Slowloris": 10,
+        "Wipro_bulb": 6
+      },
+      "class_ratios": {
+        "DOS_SYN_Hping": 0.766,
+        "ARP_poisioning": 0.0714,
+        "Thing_Speak": 0.0522,
+        "MQTT_Publish": 0.0298,
+        "NMAP_UDP_SCAN": 0.0256,
+        "NMAP_XMAS_TREE_SCAN": 0.0234,
+        "NMAP_OS_DETECTION": 0.0142,
+        "NMAP_TCP_scan": 0.0101,
+        "DDOS_Slowloris": 0.0046,
+        "Wipro_bulb": 0.0027
+      }
+    },
+    {
+      "client_id": 4,
+      "file": "data/noniid_clients_10/client_4.csv",
+      "num_samples": 1573,
+      "class_counts": {
+        "DOS_SYN_Hping": 1249,
+        "ARP_poisioning": 102,
+        "Thing_Speak": 75,
+        "NMAP_UDP_SCAN": 35,
+        "MQTT_Publish": 32,
+        "NMAP_XMAS_TREE_SCAN": 31,
+        "NMAP_OS_DETECTION": 29,
+        "NMAP_TCP_scan": 12,
+        "DDOS_Slowloris": 5,
+        "Metasploit_Brute_Force_SSH": 2,
+        "Wipro_bulb": 1
+      },
+      "class_ratios": {
+        "DOS_SYN_Hping": 0.794,
+        "ARP_poisioning": 0.0648,
+        "Thing_Speak": 0.0477,
+        "NMAP_UDP_SCAN": 0.0223,
+        "MQTT_Publish": 0.0203,
+        "NMAP_XMAS_TREE_SCAN": 0.0197,
+        "NMAP_OS_DETECTION": 0.0184,
+        "NMAP_TCP_scan": 0.0076,
+        "DDOS_Slowloris": 0.0032,
+        "Metasploit_Brute_Force_SSH": 0.0013,
+        "Wipro_bulb": 0.0006
+      }
+    },
+    {
+      "client_id": 5,
+      "file": "data/noniid_clients_10/client_5.csv",
+      "num_samples": 8365,
+      "class_counts": {
+        "DOS_SYN_Hping": 7048,
+        "ARP_poisioning": 604,
+        "NMAP_UDP_SCAN": 184,
+        "NMAP_XMAS_TREE_SCAN": 153,
+        "NMAP_OS_DETECTION": 153,
+        "NMAP_TCP_scan": 89,
+        "Thing_Speak": 49,
+        "MQTT_Publish": 40,
+        "DDOS_Slowloris": 34,
+        "Metasploit_Brute_Force_SSH": 5,
+        "Wipro_bulb": 3,
+        "NMAP_FIN_SCAN": 3
+      },
+      "class_ratios": {
+        "DOS_SYN_Hping": 0.8426,
+        "ARP_poisioning": 0.0722,
+        "NMAP_UDP_SCAN": 0.022,
+        "NMAP_XMAS_TREE_SCAN": 0.0183,
+        "NMAP_OS_DETECTION": 0.0183,
+        "NMAP_TCP_scan": 0.0106,
+        "Thing_Speak": 0.0059,
+        "MQTT_Publish": 0.0048,
+        "DDOS_Slowloris": 0.0041,
+        "Metasploit_Brute_Force_SSH": 0.0006,
+        "Wipro_bulb": 0.0004,
+        "NMAP_FIN_SCAN": 0.0004
+      }
+    },
+    {
+      "client_id": 6,
+      "file": "data/noniid_clients_10/client_6.csv",
+      "num_samples": 27589,
+      "class_counts": {
+        "DOS_SYN_Hping": 23408,
+        "ARP_poisioning": 1909,
+        "NMAP_UDP_SCAN": 619,
+        "NMAP_XMAS_TREE_SCAN": 520,
+        "NMAP_OS_DETECTION": 516,
+        "NMAP_TCP_scan": 232,
+        "DDOS_Slowloris": 147,
+        "Thing_Speak": 141,
+        "MQTT_Publish": 75,
+        "Metasploit_Brute_Force_SSH": 8,
+        "NMAP_FIN_SCAN": 7,
+        "Wipro_bulb": 7
+      },
+      "class_ratios": {
+        "DOS_SYN_Hping": 0.8485,
+        "ARP_poisioning": 0.0692,
+        "NMAP_UDP_SCAN": 0.0224,
+        "NMAP_XMAS_TREE_SCAN": 0.0188,
+        "NMAP_OS_DETECTION": 0.0187,
+        "NMAP_TCP_scan": 0.0084,
+        "DDOS_Slowloris": 0.0053,
+        "Thing_Speak": 0.0051,
+        "MQTT_Publish": 0.0027,
+        "Metasploit_Brute_Force_SSH": 0.0003,
+        "NMAP_FIN_SCAN": 0.0003,
+        "Wipro_bulb": 0.0003
+      }
+    },
+    {
+      "client_id": 7,
+      "file": "data/noniid_clients_10/client_7.csv",
+      "num_samples": 1934,
+      "class_counts": {
+        "Thing_Speak": 1241,
+        "MQTT_Publish": 596,
+        "DOS_SYN_Hping": 45,
+        "Wipro_bulb": 38,
+        "ARP_poisioning": 7,
+        "NMAP_UDP_SCAN": 4,
+        "NMAP_XMAS_TREE_SCAN": 2,
+        "NMAP_TCP_scan": 1
+      },
+      "class_ratios": {
+        "Thing_Speak": 0.6417,
+        "MQTT_Publish": 0.3082,
+        "DOS_SYN_Hping": 0.0233,
+        "Wipro_bulb": 0.0196,
+        "ARP_poisioning": 0.0036,
+        "NMAP_UDP_SCAN": 0.0021,
+        "NMAP_XMAS_TREE_SCAN": 0.001,
+        "NMAP_TCP_scan": 0.0005
+      }
+    },
+    {
+      "client_id": 8,
+      "file": "data/noniid_clients_10/client_8.csv",
+      "num_samples": 432,
+      "class_counts": {
+        "Thing_Speak": 282,
+        "MQTT_Publish": 113,
+        "DOS_SYN_Hping": 22,
+        "Wipro_bulb": 10,
+        "NMAP_OS_DETECTION": 2,
+        "NMAP_XMAS_TREE_SCAN": 2,
+        "ARP_poisioning": 1
+      },
+      "class_ratios": {
+        "Thing_Speak": 0.6528,
+        "MQTT_Publish": 0.2616,
+        "DOS_SYN_Hping": 0.0509,
+        "Wipro_bulb": 0.0231,
+        "NMAP_OS_DETECTION": 0.0046,
+        "NMAP_XMAS_TREE_SCAN": 0.0046,
+        "ARP_poisioning": 0.0023
+      }
+    },
+    {
+      "client_id": 9,
+      "file": "data/noniid_clients_10/client_9.csv",
+      "num_samples": 55590,
+      "class_counts": {
+        "DOS_SYN_Hping": 45884,
+        "ARP_poisioning": 3795,
+        "NMAP_UDP_SCAN": 1269,
+        "Thing_Speak": 1245,
+        "NMAP_OS_DETECTION": 965,
+        "NMAP_XMAS_TREE_SCAN": 944,
+        "MQTT_Publish": 667,
+        "NMAP_TCP_scan": 488,
+        "DDOS_Slowloris": 261,
+        "Wipro_bulb": 41,
+        "Metasploit_Brute_Force_SSH": 16,
+        "NMAP_FIN_SCAN": 15
+      },
+      "class_ratios": {
+        "DOS_SYN_Hping": 0.8254,
+        "ARP_poisioning": 0.0683,
+        "NMAP_UDP_SCAN": 0.0228,
+        "Thing_Speak": 0.0224,
+        "NMAP_OS_DETECTION": 0.0174,
+        "NMAP_XMAS_TREE_SCAN": 0.017,
+        "MQTT_Publish": 0.012,
+        "NMAP_TCP_scan": 0.0088,
+        "DDOS_Slowloris": 0.0047,
+        "Wipro_bulb": 0.0007,
+        "Metasploit_Brute_Force_SSH": 0.0003,
+        "NMAP_FIN_SCAN": 0.0003
+      }
+    },
+    {
+      "client_id": 10,
+      "file": "data/noniid_clients_10/client_10.csv",
+      "num_samples": 6964,
+      "class_counts": {
+        "Thing_Speak": 4215,
+        "MQTT_Publish": 2143,
+        "DOS_SYN_Hping": 412,
+        "Wipro_bulb": 124,
+        "ARP_poisioning": 27,
+        "NMAP_UDP_SCAN": 12,
+        "NMAP_XMAS_TREE_SCAN": 12,
+        "NMAP_OS_DETECTION": 11,
+        "NMAP_TCP_scan": 5,
+        "DDOS_Slowloris": 3
+      },
+      "class_ratios": {
+        "Thing_Speak": 0.6053,
+        "MQTT_Publish": 0.3077,
+        "DOS_SYN_Hping": 0.0592,
+        "Wipro_bulb": 0.0178,
+        "ARP_poisioning": 0.0039,
+        "NMAP_UDP_SCAN": 0.0017,
+        "NMAP_XMAS_TREE_SCAN": 0.0017,
+        "NMAP_OS_DETECTION": 0.0016,
+        "NMAP_TCP_scan": 0.0007,
+        "DDOS_Slowloris": 0.0004
+      }
+    }
+  ]
+}

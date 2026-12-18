@@ -1,0 +1,103 @@
+{
+  "aggregated_version": "2.0.3",
+  "base_version": "1.0.10",
+  "method": "median",
+  "aggregated_at": "2026-12-18T09:52:52.898449+00:00",
+  "total_samples": 123117,
+  "client_ids": [
+    "client_edge_01",
+    "client_edge_02",
+    "client_edge_03",
+    "client_edge_04",
+    "client_edge_05",
+    "client_edge_06",
+    "client_edge_07",
+    "client_edge_08",
+    "client_edge_09",
+    "client_edge_10"
+  ],
+  "update_ids": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "archived_files": [
+    {
+      "update_id": 11,
+      "client_id": "client_edge_01",
+      "samples": 5710,
+      "round": 3,
+      "file": "/run/media/reaper/Project/NIDS/NIDS/part1/hq_store/aggregated_updates/v2.0.3/client_edge_01_20261217T064121Z_r3.pt"
+    },
+    {
+      "update_id": 12,
+      "client_id": "client_edge_02",
+      "samples": 12776,
+      "round": 3,
+      "file": "/run/media/reaper/Project/NIDS/NIDS/part1/hq_store/aggregated_updates/v2.0.3/client_edge_02_20261217T064241Z_r3.pt"
+    },
+    {
+      "update_id": 13,
+      "client_id": "client_edge_03",
+      "samples": 2184,
+      "round": 3,
+      "file": "/run/media/reaper/Project/NIDS/NIDS/part1/hq_store/aggregated_updates/v2.0.3/client_edge_03_20261217T064255Z_r3.pt"
+    },
+    {
+      "update_id": 14,
+      "client_id": "client_edge_04",
+      "samples": 1573,
+      "round": 3,
+      "file": "/run/media/reaper/Project/NIDS/NIDS/part1/hq_store/aggregated_updates/v2.0.3/client_edge_04_20261217T064304Z_r3.pt"
+    },
+    {
+      "update_id": 15,
+      "client_id": "client_edge_05",
+      "samples": 8365,
+      "round": 3,
+      "file": "/run/media/reaper/Project/NIDS/NIDS/part1/hq_store/aggregated_updates/v2.0.3/client_edge_05_20261217T064353Z_r3.pt"
+    },
+    {
+      "update_id": 16,
+      "client_id": "client_edge_06",
+      "samples": 27589,
+      "round": 3,
+      "file": "/run/media/reaper/Project/NIDS/NIDS/part1/hq_store/aggregated_updates/v2.0.3/client_edge_06_20261217T064639Z_r3.pt"
+    },
+    {
+      "update_id": 17,
+      "client_id": "client_edge_07",
+      "samples": 1934,
+      "round": 3,
+      "file": "/run/media/reaper/Project/NIDS/NIDS/part1/hq_store/aggregated_updates/v2.0.3/client_edge_07_20261217T064651Z_r3.pt"
+    },
+    {
+      "update_id": 18,
+      "client_id": "client_edge_08",
+      "samples": 432,
+      "round": 3,
+      "file": "/run/media/reaper/Project/NIDS/NIDS/part1/hq_store/aggregated_updates/v2.0.3/client_edge_08_20261217T064654Z_r3.pt"
+    },
+    {
+      "update_id": 19,
+      "client_id": "client_edge_09",
+      "samples": 55590,
+      "round": 3,
+      "file": "/run/media/reaper/Project/NIDS/NIDS/part1/hq_store/aggregated_updates/v2.0.3/client_edge_09_20261217T065220Z_r3.pt"
+    },
+    {
+      "update_id": 20,
+      "client_id": "client_edge_10",
+      "samples": 6964,
+      "round": 3,
+      "file": "/run/media/reaper/Project/NIDS/NIDS/part1/hq_store/aggregated_updates/v2.0.3/client_edge_10_20261217T065305Z_r3.pt"
+    }
+  ]
+}
