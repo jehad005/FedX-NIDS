@@ -117,8 +117,18 @@ def canonicalize_csv(csv_path: Path, feature_names: list[str], scaler_mean, scal
 
 
 def clip_and_noise_model_delta(
-    model: nn.Module, base_state: dict, clipping_norm: float, noise_multiplier: float
+    model: nn.Module,
+    base_state: dict,
+    clipping_norm: float,
+    noise_multiplier: float,
+    add_delta_noise: bool = False,
 ) -> dict:
+    """Clip parameter delta to L2 norm C.
+
+    Because per-sample DP-SGD is already applied during local training, the
+    resulting delta is already (epsilon, delta)-DP by post-processing; setting
+    ``add_delta_noise=False`` avoids uncomposed double-noise injection.
+    """
     current = model.state_dict()
     deltas = {}
     squared_norm = 0.0
@@ -134,12 +144,15 @@ def clip_and_noise_model_delta(
     for name, base_tensor in base_state.items():
         if name in deltas:
             clipped_delta = deltas[name] * scale
-            noise = torch.normal(
-                0.0,
-                float(noise_multiplier) * float(clipping_norm),
-                size=clipped_delta.shape,
-            )
-            protected[name] = clipped_delta + noise
+            if add_delta_noise:
+                noise = torch.normal(
+                    0.0,
+                    float(noise_multiplier) * float(clipping_norm),
+                    size=clipped_delta.shape,
+                )
+                protected[name] = clipped_delta + noise
+            else:
+                protected[name] = clipped_delta
         else:
             protected[name] = torch.zeros_like(base_tensor)
     return protected
@@ -207,33 +220,40 @@ def main():
         t0 = time.time()
         final_loss = 0.0
         final_acc = 0.0
+        q = min(1.0, float(batch_size) / max(samples_count, 1))
+        expected_b = q * float(samples_count)
+        steps_per_epoch = max(1, int(np.ceil(samples_count / batch_size)))
+
         for ep in range(epochs):
-            perm = np.random.permutation(samples_count)
             ep_loss = 0.0
             correct = 0
-            for start in range(0, samples_count, batch_size):
-                b_idx = perm[start : start + batch_size]
+            seen_samples = 0
+            for _ in range(steps_per_epoch):
+                # True Poisson subsampling: each sample selected independently with prob q
+                b_idx = np.flatnonzero(np.random.random(samples_count) < q)
+                if len(b_idx) == 0:
+                    b_idx = np.array([int(np.random.randint(0, samples_count))])
                 bx = torch.FloatTensor(X_train[b_idx])
                 by = torch.LongTensor(y_train[b_idx])
 
                 optimizer.zero_grad()
-                outputs = model(bx)
-                loss = criterion(outputs, by)
-                loss.backward()
-                dp_sgd.clip_gradients()
-                dp_sgd.add_noise()
+                batch_loss, batch_correct = dp_sgd.per_sample_clip_and_noise(
+                    criterion, bx, by, expected_batch_size=expected_b
+                )
                 optimizer.step()
 
-                ep_loss += loss.item() * len(b_idx)
-                correct += (outputs.argmax(dim=1) == by).sum().item()
+                ep_loss += batch_loss * len(b_idx)
+                correct += batch_correct
+                seen_samples += len(b_idx)
 
-            final_loss = ep_loss / samples_count
-            final_acc = correct / samples_count
+            final_loss = ep_loss / max(seen_samples, 1)
+            final_acc = correct / max(seen_samples, 1)
 
-        protected_delta = clip_and_noise_model_delta(model, base_state, clipping_norm, noise_multiplier)
-        training_steps = epochs * int(np.ceil(samples_count / batch_size))
-        q = min(1.0, batch_size / samples_count)
-        epsilon_spent = dp_sgd.compute_privacy_spent(q, training_steps)
+        protected_delta = clip_and_noise_model_delta(
+            model, base_state, clipping_norm, noise_multiplier, add_delta_noise=False
+        )
+        training_steps = epochs * steps_per_epoch
+        epsilon_spent = dp_sgd.compute_privacy_spent(q, training_steps, rounds=1)
 
         payload_obj = {
             "format": "securefed_dp_delta_v1",

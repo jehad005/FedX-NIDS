@@ -266,5 +266,36 @@ def main():
     print(f"\n[✓] Audit verification complete in {rep['elapsed_audit_s']}s -> {rep_path}")
 
 
+def calibrate_youden_threshold(
+    model: nn.Module,
+    X_val: np.ndarray,
+    y_val: np.ndarray,
+    X_te: np.ndarray,
+    y_te: np.ndarray,
+) -> dict:
+    """Select Youden-J optimal probability threshold tau* on validation split and evaluate on test."""
+    from sklearn.metrics import balanced_accuracy_score, confusion_matrix, matthews_corrcoef
+    model.eval()
+    with torch.no_grad():
+        p_val = torch.softmax(model(torch.tensor(X_val, dtype=torch.float32)), dim=1)[:, 1].numpy()
+        p_te = torch.softmax(model(torch.tensor(X_te, dtype=torch.float32)), dim=1)[:, 1].numpy()
+    best_tau, best_bal = 0.5, -1.0
+    for tau in np.linspace(0.50, 0.99, 50):
+        bal = balanced_accuracy_score(y_val, (p_val >= tau).astype(int))
+        if bal > best_bal:
+            best_bal, best_tau = bal, float(tau)
+    preds = (p_te >= best_tau).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y_te, preds, labels=[0, 1]).ravel()
+    return {
+        "tau_star": round(best_tau, 2),
+        "accuracy": round(float(np.mean(preds == y_te)) * 100, 2),
+        "balanced_accuracy": round(float(balanced_accuracy_score(y_te, preds)) * 100, 2),
+        "attack_recall": round(float(tp / (tp + fn)) * 100, 2),
+        "benign_recall": round(float(tn / (tn + fp)) * 100, 2),
+        "mcc": round(float(matthews_corrcoef(y_te, preds)), 4),
+        "confusion_matrix": [[int(tn), int(fp)], [int(fn), int(tp)]],
+    }
+
+
 if __name__ == "__main__":
     main()

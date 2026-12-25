@@ -291,14 +291,14 @@ def main():
     models_dict = {}
     model_metrics = {}
 
-    # Combine unscaled train + val for representative 5-fold CV (scaler fit per-fold inside run_kfold_cv)
+    # Run 5-fold CV strictly on the unscaled 70% training partition (scaler fit per-fold inside run_kfold_cv)
     raw_cv = getattr(load_and_preprocess_dataset, "last_raw_cv", None)
     if raw_cv is not None:
-        X_cv = np.vstack([raw_cv[0], raw_cv[2]])
-        y_cv = np.concatenate([raw_cv[1], raw_cv[3]])
+        X_cv = raw_cv[0]
+        y_cv = raw_cv[1]
     else:
-        X_cv = np.vstack([X_train, X_val])
-        y_cv = np.concatenate([y_train, y_val])
+        X_cv = X_train
+        y_cv = y_train
 
     for m_name in model_names:
         cv_res = run_kfold_cv(
