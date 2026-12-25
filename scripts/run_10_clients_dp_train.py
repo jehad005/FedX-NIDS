@@ -22,7 +22,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from dp.differential_privacy import DPSGD
+from dp.differential_privacy import DPSGD, poisson_sample_indices
 from server_hq.central_aggregator import extract_state_dict_from_artifact, validate_client_update_payload
 from server_hq.registry import ModelRegistry
 
@@ -229,12 +229,14 @@ def main():
             correct = 0
             seen_samples = 0
             for _ in range(steps_per_epoch):
-                # True Poisson subsampling: each sample selected independently with prob q
-                b_idx = np.flatnonzero(np.random.random(samples_count) < q)
+                # Pure CSPRNG Poisson subsampling (empty lots execute zero-sample noise step)
+                b_idx = poisson_sample_indices(samples_count, q, use_csprng=True)
                 if len(b_idx) == 0:
-                    b_idx = np.array([int(np.random.randint(0, samples_count))])
-                bx = torch.FloatTensor(X_train[b_idx])
-                by = torch.LongTensor(y_train[b_idx])
+                    bx = torch.empty((0, X_train.shape[1]), dtype=torch.float32)
+                    by = torch.empty((0,), dtype=torch.long)
+                else:
+                    bx = torch.FloatTensor(X_train[b_idx])
+                    by = torch.LongTensor(y_train[b_idx])
 
                 optimizer.zero_grad()
                 batch_loss, batch_correct = dp_sgd.per_sample_clip_and_noise(
@@ -242,9 +244,10 @@ def main():
                 )
                 optimizer.step()
 
-                ep_loss += batch_loss * len(b_idx)
-                correct += batch_correct
-                seen_samples += len(b_idx)
+                if len(b_idx) > 0:
+                    ep_loss += batch_loss * len(b_idx)
+                    correct += batch_correct
+                    seen_samples += len(b_idx)
 
             final_loss = ep_loss / max(seen_samples, 1)
             final_acc = correct / max(seen_samples, 1)
@@ -253,7 +256,12 @@ def main():
             model, base_state, clipping_norm, noise_multiplier, add_delta_noise=False
         )
         training_steps = epochs * steps_per_epoch
-        epsilon_spent = dp_sgd.compute_privacy_spent(q, training_steps, rounds=1)
+        prior_steps = sum(
+            int(u.get("local_steps") or 0)
+            for u in registry.list_updates(client_id=client_id)
+        )
+        total_cumulative_steps = prior_steps + training_steps
+        epsilon_spent = dp_sgd.compute_privacy_spent(q, total_cumulative_steps, rounds=1)
 
         payload_obj = {
             "format": "securefed_dp_delta_v1",
@@ -262,6 +270,8 @@ def main():
             "round": int(open_round),
             "samples": int(samples_count),
             "local_steps": int(training_steps),
+            "cumulative_steps": int(total_cumulative_steps),
+            "cumulative_epsilon": float(epsilon_spent),
             "epochs": int(epochs),
             "batch_size": int(batch_size),
             "learning_rate": float(learning_rate),

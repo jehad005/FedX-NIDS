@@ -9,9 +9,27 @@ import torch.nn as nn
 import numpy as np
 from typing import Optional, Dict, Any, Tuple, Callable
 import math
+import secrets
 from scipy.special import gammaln, logsumexp
 
 from config import DP_CONFIG
+
+
+def poisson_sample_indices(n: int, q: float, use_csprng: bool = True) -> np.ndarray:
+    """Draw a pure Poisson-subsampled batch of indices (each item selected independently with prob q).
+
+    Note: May legitimately return an empty array (len == 0), which must be
+    passed to ``per_sample_clip_and_noise`` as a zero-sample noise step rather
+    than forcing a fallback sample.
+    """
+    if n <= 0 or q <= 0.0:
+        return np.empty(0, dtype=np.int64)
+    if q >= 1.0:
+        return np.arange(n, dtype=np.int64)
+    if use_csprng:
+        rng = secrets.SystemRandom()
+        return np.array([i for i in range(n) if rng.random() < q], dtype=np.int64)
+    return np.flatnonzero(np.random.random(n) < q)
 
 
 def _rdp_gaussian_int(q: float, sigma: float, alpha: int) -> float:
@@ -77,9 +95,17 @@ class DPSGD:
         self.privacy_spent = 0.0
         self.steps = 0
         self.sampling_rate = 1.0  # Will be set based on batch size
+        self.use_csprng = bool(self.config.get("use_csprng", True))
 
         # Track gradient norms
         self.gradient_norms = []
+
+    def _sample_gaussian(self, shape, std: float, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+        if self.use_csprng:
+            gen = torch.Generator(device=device)
+            gen.manual_seed(secrets.randbits(64))
+            return torch.normal(mean=0.0, std=std, size=shape, generator=gen, device=device, dtype=dtype)
+        return torch.normal(mean=0.0, std=std, size=shape, device=device, dtype=dtype)
 
     def clip_gradients(self) -> float:
         """
@@ -132,12 +158,23 @@ class DPSGD:
         extra_loss_fn: Optional[Callable[[], torch.Tensor]] = None,
         expected_batch_size: Optional[float] = None,
     ) -> Tuple[float, int]:
-        """True sample-level DP-SGD step: clip each sample's gradient to C, sum, add N(0,(sigma*C)^2 I), normalize by expected batch size B."""
+        """True sample-level DP-SGD step: clip each sample's gradient to C, sum, add N(0,(sigma*C)^2 I), normalize by expected batch size B.
+
+        If ``bx`` is empty (an empty Poisson lot), performs a zero-sample Gaussian
+        noise step normalized by ``expected_batch_size`` so the Poisson sampling
+        distribution remains exact.
+        """
         params = [p for p in self.model.parameters() if p.requires_grad]
         batch_len = int(bx.size(0))
+        denom = float(expected_batch_size) if (expected_batch_size is not None and expected_batch_size > 0) else float(max(1, batch_len))
+        noise_std = self.noise_multiplier * self.clipping_norm
+
         if batch_len == 0:
+            for p in params:
+                noise = self._sample_gaussian(p.data.shape, noise_std, p.data.device, p.data.dtype)
+                p.grad = noise / denom
+            self.steps += 1
             return 0.0, 0
-        denom = float(expected_batch_size) if (expected_batch_size is not None and expected_batch_size > 0) else float(batch_len)
 
         sum_grads = [torch.zeros_like(p.data) for p in params]
         total_loss = 0.0
@@ -176,15 +213,8 @@ class DPSGD:
                     if g is not None:
                         acc.add_(g.detach(), alpha=denom)
 
-        noise_std = self.noise_multiplier * self.clipping_norm
         for p, acc in zip(params, sum_grads):
-            noise = torch.normal(
-                mean=0.0,
-                std=noise_std,
-                size=acc.shape,
-                device=acc.device,
-                dtype=acc.dtype,
-            )
+            noise = self._sample_gaussian(acc.shape, noise_std, acc.device, acc.dtype)
             p.grad = (acc + noise) / denom
 
         self.steps += 1

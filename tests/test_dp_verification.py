@@ -4,7 +4,7 @@ import math
 import torch
 import torch.nn as nn
 
-from dp.differential_privacy import DPSGD, compute_subsampled_gaussian_rdp
+from dp.differential_privacy import DPSGD, compute_subsampled_gaussian_rdp, poisson_sample_indices
 from models.architectures import ModelFactory
 
 
@@ -47,3 +47,29 @@ def test_exact_poisson_rdp_accountant():
     assert 3.5 < eps < 4.5, f"Unexpected epsilon {eps}"
     eps_3r = dp.compute_privacy_spent(0.0512, 100, rounds=3)
     assert eps_3r > eps
+
+
+def test_empty_poisson_lot_executes_zero_sample_noise_step():
+    """Verify empty Poisson batches execute a valid noise-only step without forcing a fallback sample."""
+    model = ModelFactory.create_model("mlp", 16, 2)
+    dp = DPSGD(model, {"clipping_norm": 1.0, "noise_multiplier": 1.1, "delta": 1e-5, "use_csprng": True})
+    bx_empty = torch.empty((0, 16), dtype=torch.float32)
+    by_empty = torch.empty((0,), dtype=torch.long)
+
+    loss, corr = dp.per_sample_clip_and_noise(
+        nn.CrossEntropyLoss(), bx_empty, by_empty, expected_batch_size=8.0
+    )
+    assert loss == 0.0
+    assert corr == 0
+    assert dp.steps == 1
+    for p in model.parameters():
+        if p.requires_grad:
+            assert p.grad is not None
+            assert torch.isfinite(p.grad).all()
+            assert p.grad.abs().sum().item() > 0.0
+
+
+def test_poisson_sampler_allows_empty_lots():
+    """Verify pure Poisson sampler with small q can legitimately return empty arrays."""
+    idx = poisson_sample_indices(10, 0.0, use_csprng=True)
+    assert len(idx) == 0
