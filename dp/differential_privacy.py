@@ -7,10 +7,49 @@ Implements DP-SGD with gradient clipping and noise injection.
 import torch
 import torch.nn as nn
 import numpy as np
-from typing import Optional, Dict, Any, Tuple
+from typing import Optional, Dict, Any, Tuple, Callable
 import math
+from scipy.special import gammaln, logsumexp
 
 from config import DP_CONFIG
+
+
+def _rdp_gaussian_int(q: float, sigma: float, alpha: int) -> float:
+    """Exact Poisson-subsampled Gaussian RDP at integer order alpha >= 2 (Mironov et al., 2019)."""
+    if q <= 0.0:
+        return 0.0
+    if q >= 1.0:
+        return float(alpha) / (2.0 * sigma ** 2)
+
+    log_q = math.log(q)
+    log_1mq = math.log1p(-q)
+    log_alpha_fact = gammaln(alpha + 1)
+
+    log_terms = []
+    for k in range(alpha + 1):
+        log_binom = log_alpha_fact - gammaln(k + 1) - gammaln(alpha - k + 1)
+        log_prob = (alpha - k) * log_1mq + k * log_q
+        quad = (k * (k - 1)) / (2.0 * sigma ** 2)
+        log_terms.append(log_binom + log_prob + quad)
+
+    return float(logsumexp(log_terms)) / float(alpha - 1)
+
+
+def compute_subsampled_gaussian_rdp(q: float, sigma: float, alpha: float) -> float:
+    """Compute exact subsampled-Gaussian RDP at order alpha > 1 (Mironov et al., 2019)."""
+    if q <= 0.0:
+        return 0.0
+    if q >= 1.0:
+        return float(alpha) / (2.0 * sigma ** 2)
+    if float(alpha).is_integer() and alpha >= 2:
+        return _rdp_gaussian_int(q, sigma, int(alpha))
+    # Convexity / monotonicity upper bound for fractional alpha > 1:
+    low = max(2, int(math.floor(alpha)))
+    high = max(low + 1, int(math.ceil(alpha)))
+    if alpha < 2.0:
+        return _rdp_gaussian_int(q, sigma, 2)
+    t = alpha - low
+    return (1.0 - t) * _rdp_gaussian_int(q, sigma, low) + t * _rdp_gaussian_int(q, sigma, high)
 
 
 class DPSGD:
@@ -68,67 +107,114 @@ class DPSGD:
 
         return total_norm
 
-    def add_noise(self) -> None:
+    def add_noise(self, batch_size: int = 1) -> None:
         """
-        Add Gaussian noise to gradients for differential privacy.
+        Add Gaussian noise scaled for an averaged mini-batch gradient: N(0, (sigma * C / B)^2 I).
         """
+        denom = float(max(1, int(batch_size)))
+        std = (self.noise_multiplier * self.clipping_norm) / denom
         for param in self.model.parameters():
             if param.grad is not None:
                 noise = torch.normal(
-                    mean=0,
-                    std=self.noise_multiplier * self.clipping_norm,
+                    mean=0.0,
+                    std=std,
                     size=param.grad.shape,
                     device=param.grad.device,
                     dtype=param.grad.dtype,
                 )
                 param.grad.data.add_(noise)
 
-    def compute_privacy_spent(self, sampling_rate: float, steps: int) -> float:
+    def per_sample_clip_and_noise(
+        self,
+        criterion: nn.Module,
+        bx: torch.Tensor,
+        by: torch.Tensor,
+        extra_loss_fn: Optional[Callable[[], torch.Tensor]] = None,
+        expected_batch_size: Optional[float] = None,
+    ) -> Tuple[float, int]:
+        """True sample-level DP-SGD step: clip each sample's gradient to C, sum, add N(0,(sigma*C)^2 I), normalize by expected batch size B."""
+        params = [p for p in self.model.parameters() if p.requires_grad]
+        batch_len = int(bx.size(0))
+        if batch_len == 0:
+            return 0.0, 0
+        denom = float(expected_batch_size) if (expected_batch_size is not None and expected_batch_size > 0) else float(batch_len)
+
+        sum_grads = [torch.zeros_like(p.data) for p in params]
+        total_loss = 0.0
+        correct = 0
+        per_sample_criterion = nn.CrossEntropyLoss(reduction="none")
+
+        outputs = self.model(bx)
+        losses = per_sample_criterion(outputs, by)
+        total_loss = float(losses.sum().item())
+        correct = int((outputs.argmax(dim=1) == by).sum().item())
+
+        for i in range(batch_len):
+            retain = i < (batch_len - 1) or (extra_loss_fn is not None)
+            grads_i = torch.autograd.grad(
+                losses[i],
+                params,
+                retain_graph=retain,
+                allow_unused=True,
+            )
+            sq_norm = 0.0
+            for g in grads_i:
+                if g is not None:
+                    sq_norm += float(torch.sum(g.detach() ** 2).item())
+            norm_i = math.sqrt(sq_norm)
+            self.gradient_norms.append(norm_i)
+            scale = min(1.0, self.clipping_norm / max(norm_i, 1e-12))
+            for acc, g in zip(sum_grads, grads_i):
+                if g is not None:
+                    acc.add_(g.detach(), alpha=scale)
+
+        if extra_loss_fn is not None:
+            extra_loss = extra_loss_fn()
+            if torch.is_tensor(extra_loss) and extra_loss.requires_grad:
+                extra_grads = torch.autograd.grad(extra_loss, params, allow_unused=True)
+                for acc, g in zip(sum_grads, extra_grads):
+                    if g is not None:
+                        acc.add_(g.detach(), alpha=denom)
+
+        noise_std = self.noise_multiplier * self.clipping_norm
+        for p, acc in zip(params, sum_grads):
+            noise = torch.normal(
+                mean=0.0,
+                std=noise_std,
+                size=acc.shape,
+                device=acc.device,
+                dtype=acc.dtype,
+            )
+            p.grad = (acc + noise) / denom
+
+        self.steps += 1
+        return total_loss / float(batch_len), correct
+
+    def compute_privacy_spent(self, sampling_rate: float, steps: int, rounds: int = 1) -> float:
         """
-        Compute privacy budget spent using multi-order Subsampled-Gaussian RDP
-        accounting (Mironov et al., 2019), minimizing epsilon over optimal Renyi orders.
-
-        Note on DP granularity:
-            - ``DPSGD`` / ``DPTrainer`` applies **per-batch** gradient clipping and
-              Gaussian noise injection during local SGD updates.
-            - Edge client uploads (``clip_and_noise_model_delta``) additionally enforce
-              **client update-level (ΔW) DP** before transmission to HQ.
-
-        Args:
-            sampling_rate: Batch size / dataset size (q)
-            steps: Number of training steps (T)
-
-        Returns:
-            Tightest (minimum) epsilon spent over candidate Renyi orders
+        Compute exact (epsilon, delta)-DP budget using Mironov et al. (2019)
+        Poisson-subsampled Gaussian RDP accounting, composed across all steps and FL rounds.
         """
         q = float(sampling_rate)
-        T = int(steps)
+        T = int(steps) * max(1, int(rounds))
         sigma = float(self.noise_multiplier)
 
         if q <= 0 or sigma <= 0 or T <= 0:
-            return float('inf') if (q <= 0 or sigma <= 0) else 0.0
+            return float("inf") if (q <= 0 or sigma <= 0) else 0.0
 
-        orders = [1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 16.0, 20.0, 32.0, 64.0]
+        orders = [2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64, 128]
         log_inv_delta = math.log(1.0 / max(self.delta, 1e-12))
-        best_eps = float('inf')
+        best_eps = float("inf")
 
         for alpha in orders:
-            # Subsampled Gaussian RDP per-step bound:
-            # For small q, rdp_step ≈ (q^2 * alpha * (alpha - 1)) / (2 * sigma^2) -> tighter when q < 1
-            # When q == 1 (full batch), rdp_step = alpha / (2 * sigma^2).
-            if q >= 1.0:
-                rdp_step = alpha / (2.0 * sigma ** 2)
-            else:
-                # Standard subsampled Gaussian upper bound (Mironov 2019, Eq. 5/11 approximation)
-                rdp_step = (2.0 * (q ** 2) * alpha) / (sigma ** 2)
-                if sigma >= 1.0 and q <= 0.2:
-                    rdp_step = (q ** 2) * alpha / (2.0 * sigma ** 2)
+            rdp_step = compute_subsampled_gaussian_rdp(q, sigma, float(alpha))
             total_rdp = T * rdp_step
-            eps = total_rdp + log_inv_delta / (alpha - 1.0)
+            eps = total_rdp + log_inv_delta / float(alpha - 1)
             if eps < best_eps:
                 best_eps = eps
 
-        return min(best_eps, 1000.0)  # Cap to avoid overflow
+        self.privacy_spent = min(best_eps, 1000.0)
+        return self.privacy_spent
 
     def get_privacy_budget(self) -> Dict[str, float]:
         """Get current privacy budget status."""

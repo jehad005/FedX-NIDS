@@ -426,8 +426,19 @@ def output_to_probabilities(outputs: torch.Tensor) -> torch.Tensor:
     return torch.exp(outputs) if is_log_probability_output(outputs) else torch.softmax(outputs, dim=1)
 
 
-def clip_and_noise_model_delta(model: nn.Module, base_state: dict, clipping_norm: float, noise_multiplier: float) -> dict:
-    """Return only clipped/noised floating point parameter deltas for HQ aggregation."""
+def clip_and_noise_model_delta(
+    model: nn.Module,
+    base_state: dict,
+    clipping_norm: float,
+    noise_multiplier: float,
+    add_delta_noise: bool = False,
+) -> dict:
+    """Return clipped parameter deltas for HQ aggregation.
+
+    When per-sample DP-SGD was already applied during local training, the delta
+    is already (epsilon, delta)-DP by post-processing; ``add_delta_noise=False``
+    avoids destructive double-noise injection across high-dimensional weights.
+    """
     current = model.state_dict()
     deltas = {}
     squared_norm = 0.0
@@ -443,8 +454,11 @@ def clip_and_noise_model_delta(model: nn.Module, base_state: dict, clipping_norm
     for name, base_tensor in base_state.items():
         if name in deltas:
             clipped_delta = deltas[name] * scale
-            noise = torch.normal(0.0, float(noise_multiplier) * float(clipping_norm), size=clipped_delta.shape)
-            protected[name] = clipped_delta + noise
+            if add_delta_noise:
+                noise = torch.normal(0.0, float(noise_multiplier) * float(clipping_norm), size=clipped_delta.shape)
+                protected[name] = clipped_delta + noise
+            else:
+                protected[name] = clipped_delta
         else:
             # Non-floating state (e.g., BatchNorm counters) is not personal update data.
             protected[name] = torch.zeros_like(base_tensor)
@@ -1284,33 +1298,36 @@ async def train_local_model(payload: TrainLocalRequest):
         samples_count = len(X_train)
         history_log = []
 
+        q = min(1.0, float(batch_size) / max(samples_count, 1))
+        steps_per_epoch = max(1, int(np.ceil(samples_count / batch_size)))
+
         for ep in range(epochs):
-            indices = np.random.permutation(samples_count)
             epoch_loss = 0.0
             correct = 0
+            seen_samples = 0
 
-            for i in range(0, samples_count, batch_size):
-                batch_idx = indices[i:i + batch_size]
+            for _ in range(steps_per_epoch):
+                # True Poisson subsampling: each sample selected independently with prob q
+                mask = np.random.random(samples_count) < q
+                batch_idx = np.flatnonzero(mask)
+                if len(batch_idx) == 0:
+                    batch_idx = np.array([int(np.random.randint(0, samples_count))])
                 bx = torch.FloatTensor(X_train[batch_idx]).to(device)
                 by = torch.LongTensor(y_train[batch_idx]).to(device)
 
+                expected_b = q * float(samples_count)
                 optimizer.zero_grad()
-                outputs = model(bx)
-                loss = criterion(outputs, by)
-                loss.backward()
-
-                # DP-SGD: clip gradients and add gaussian noise
-                dp_sgd.clip_gradients()
-                dp_sgd.add_noise()
-
+                batch_loss, batch_correct = dp_sgd.per_sample_clip_and_noise(
+                    criterion, bx, by, expected_batch_size=expected_b
+                )
                 optimizer.step()
 
-                epoch_loss += loss.item() * len(batch_idx)
-                preds = outputs.argmax(dim=1)
-                correct += (preds == by).sum().item()
+                epoch_loss += batch_loss * len(batch_idx)
+                correct += batch_correct
+                seen_samples += len(batch_idx)
 
-            avg_loss = epoch_loss / samples_count
-            acc = correct / samples_count
+            avg_loss = epoch_loss / max(seen_samples, 1)
+            acc = correct / max(seen_samples, 1)
             history_log.append({"epoch": ep + 1, "loss": round(avg_loss, 4), "accuracy": round(acc, 4)})
 
         # Keep only protected parameter deltas for transfer.  The local full
@@ -1318,7 +1335,9 @@ async def train_local_model(payload: TrainLocalRequest):
         base_state = LOCAL_MODEL_CONTAINER.get("base_state")
         if base_state is None:
             raise ValueError("Missing base global model state; pull the global model again.")
-        protected_delta = clip_and_noise_model_delta(model, base_state, clipping_norm, noise_multiplier)
+        protected_delta = clip_and_noise_model_delta(
+            model, base_state, clipping_norm, noise_multiplier, add_delta_noise=False
+        )
         training_steps = epochs * int(np.ceil(samples_count / batch_size))
         update_path = BASE_DIR / "local_models" / f"dp_update_{CLIENT_STATE['client_id']}.pt"
         update_path.parent.mkdir(parents=True, exist_ok=True)

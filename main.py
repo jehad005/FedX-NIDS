@@ -230,6 +230,9 @@ def load_and_preprocess_dataset(dataset_path, target_column=None):
     strat_temp = y_temp if min_temp_count >= 2 else None
     X_val, X_test, y_val, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=strat_temp)
 
+    load_and_preprocess_dataset.last_raw_cv = (
+        X_train.astype(np.float32), y_train, X_val.astype(np.float32), y_val
+    )
     scaler = StandardScaler()
     X_train = scaler.fit_transform(X_train).astype(np.float32)
     X_val = scaler.transform(X_val).astype(np.float32) if len(X_val) > 0 else X_val
@@ -288,9 +291,14 @@ def main():
     models_dict = {}
     model_metrics = {}
 
-    # Combine train + val for representative 5-fold CV
-    X_cv = np.vstack([X_train, X_val])
-    y_cv = np.concatenate([y_train, y_val])
+    # Combine unscaled train + val for representative 5-fold CV (scaler fit per-fold inside run_kfold_cv)
+    raw_cv = getattr(load_and_preprocess_dataset, "last_raw_cv", None)
+    if raw_cv is not None:
+        X_cv = np.vstack([raw_cv[0], raw_cv[2]])
+        y_cv = np.concatenate([raw_cv[1], raw_cv[3]])
+    else:
+        X_cv = np.vstack([X_train, X_val])
+        y_cv = np.concatenate([y_train, y_val])
 
     for m_name in model_names:
         cv_res = run_kfold_cv(

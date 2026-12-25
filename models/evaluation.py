@@ -10,8 +10,11 @@ import numpy as np
 import torch
 import torch.nn as nn
 from scipy import stats
+from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import (
     accuracy_score,
+    average_precision_score,
+    balanced_accuracy_score,
     precision_score,
     recall_score,
     f1_score,
@@ -44,6 +47,7 @@ def calculate_metrics(y_true: np.ndarray, y_pred: np.ndarray, y_prob: np.ndarray
     probabilities = _as_numpy(y_prob)
     metrics = {
         "accuracy": float(accuracy_score(y_true, y_pred)),
+        "balanced_accuracy": float(balanced_accuracy_score(y_true, y_pred)),
         "precision": float(precision_score(y_true, y_pred, average="weighted", zero_division=0)),
         "recall": float(recall_score(y_true, y_pred, average="weighted", zero_division=0)),
         "f1": float(f1_score(y_true, y_pred, average="weighted", zero_division=0)),
@@ -55,6 +59,8 @@ def calculate_metrics(y_true: np.ndarray, y_pred: np.ndarray, y_prob: np.ndarray
     if len(labels) == 2:
         tn, fp, fn, tp = cm.ravel()
         metrics["specificity"] = float(tn / (tn + fp)) if (tn + fp) else 0.0
+        metrics["benign_recall"] = metrics["specificity"]
+        metrics["attack_recall"] = float(tp / (tp + fn)) if (tp + fn) else 0.0
     elif len(labels) > 2:
         class_specificities = []
         total = cm.sum()
@@ -69,17 +75,21 @@ def calculate_metrics(y_true: np.ndarray, y_pred: np.ndarray, y_prob: np.ndarray
         metrics["specificity"] = 0.0
 
     metrics["auc"] = 0.0
+    metrics["pr_auc"] = 0.0
     if probabilities is not None:
         try:
             if probabilities.ndim == 1:
                 metrics["auc"] = float(roc_auc_score(y_true, probabilities))
+                metrics["pr_auc"] = float(average_precision_score(y_true, probabilities))
             elif probabilities.shape[1] == 2:
                 metrics["auc"] = float(roc_auc_score(y_true, probabilities[:, 1]))
+                metrics["pr_auc"] = float(average_precision_score(y_true, probabilities[:, 1]))
             elif probabilities.shape[1] > 2:
                 metrics["auc"] = float(roc_auc_score(y_true, probabilities, multi_class="ovr"))
         except (ValueError, TypeError, IndexError):
             # AUC is undefined for a validation fold containing one class.
             metrics["auc"] = 0.0
+            metrics["pr_auc"] = 0.0
 
     return metrics
 
@@ -123,6 +133,7 @@ def run_kfold_cv(
     lr: float = 0.001,
     device: str = "cpu",
     seed: int = 42,
+    scale_per_fold: bool = True,
 ) -> dict:
     """
     Run K-Fold Cross-Validation for a single model.
@@ -173,6 +184,11 @@ def run_kfold_cv(
 
         X_train, X_val = X[train_idx], X[val_idx]
         y_train, y_val = y[train_idx], y[val_idx]
+
+        if scale_per_fold:
+            fold_scaler = StandardScaler()
+            X_train = fold_scaler.fit_transform(X_train).astype(np.float32)
+            X_val = fold_scaler.transform(X_val).astype(np.float32)
 
         # Create model
         model = model_factory_fn()

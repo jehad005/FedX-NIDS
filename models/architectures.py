@@ -52,7 +52,7 @@ class MLP(BaseModel):
         for hidden_dim in hidden_dims:
             layers.append(nn.Linear(prev_dim, hidden_dim))
             if use_bn:
-                layers.append(nn.BatchNorm1d(hidden_dim))
+                layers.append(nn.LayerNorm(hidden_dim))
 
             if activation_name.lower() == "relu":
                 layers.append(nn.ReLU())
@@ -102,7 +102,7 @@ class CNN(BaseModel):
 
         for i, (filt, kernel) in enumerate(zip(filters, kernel_sizes)):
             conv_blocks.append(nn.Conv1d(in_channels, filt, kernel, padding=kernel//2))
-            conv_blocks.append(nn.BatchNorm1d(filt))
+            conv_blocks.append(nn.GroupNorm(min(8, filt), filt))
             conv_blocks.append(nn.ReLU())
             conv_blocks.append(nn.MaxPool1d(pool_size))
             conv_blocks.append(nn.Dropout(dropout_rate))
